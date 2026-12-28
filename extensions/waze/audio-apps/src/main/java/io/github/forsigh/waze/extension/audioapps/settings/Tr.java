@@ -6206,8 +6206,8 @@ public final class Tr {
                 "sl", "Naslednja kamera na poti");
         put("No camera marks and no pictures.",
                 "sl", "Brez oznak kamer in brez slik.");
-        put("A picture for ten seconds when something is ahead. Camera marks on the map, and a list of the route's cameras before you set off.",
-                "sl", "Slika se pokaže za deset sekund, ko je pred vami zastoj, nesreča ali zapora. Na zemljevidu so oznake kamer, pred odhodom pa seznam kamer na poti.");
+        put("A picture for ten seconds when a camera is close to a jam, accident or closure ahead. Camera marks on the map, and a list of the route's cameras before you set off. Needs the road events on.",
+                "sl", "Slika se pokaže za deset sekund, ko je kamera blizu zastoja, nesreče ali zapore pred vami. Na zemljevidu so oznake kamer, pred odhodom pa seznam kamer na poti. Le ob vklopljenih dogodkih na cesti.");
         put("The next camera's picture stays on the phone's map while you drive, and one more at jams and closures.",
                 "sl", "Slika naslednje kamere je med vožnjo ves čas na zemljevidu telefona, ob zastojih in zaporah pa še slika od tam.");
         put("Camera pictures on Android Auto",

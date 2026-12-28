@@ -1429,7 +1429,7 @@ public final class ForsighSettingsActivity extends Activity {
         final String key = io.github.forsigh.waze.extension.audioapps.drive.Promet.KEY_CAMERAS;
         final String[] labels = {Tr.t("Off"), Tr.t("At jams and closures ahead"), Tr.t("Next camera on my route")};
         final String[] about = {Tr.t("No camera marks and no pictures."),
-                Tr.t("A picture for ten seconds when something is ahead. Camera marks on the map, and a list of the route's cameras before you set off."),
+                Tr.t("A picture for ten seconds when a camera is close to a jam, accident or closure ahead. Camera marks on the map, and a list of the route's cameras before you set off. Needs the road events on."),
                 Tr.t("The next camera's picture stays on the phone's map while you drive, and one more at jams and closures.")};
         LinearLayout row = rowShell();
         LinearLayout column = new LinearLayout(this);

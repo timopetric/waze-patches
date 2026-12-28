@@ -88,18 +88,19 @@ final class PrometTrouble {
         }
         for (PrometItem i : events) {
             if (i.kind != PrometItem.CLOSURE && i.kind != PrometItem.ACCIDENT && i.kind != PrometItem.JAM) continue;
-            double[] alongs = PrometRoute.alongs(lat, lon, cum, i.lat, i.lon,
+            double[] passes = PrometRoute.passes(lat, lon, cum, i.lat, i.lon,
                     i.motorway ? PrometRoute.MOTORWAY_M : PrometRoute.ROAD_M);
-            double gap = PrometRoute.ahead(alongs, carAlong);
-            if (gap < 0) continue;
-            double along = carAlong + gap;
+            int pass = PrometRoute.next(passes, carAlong);
+            if (pass < 0) continue;
+            double along = passes[pass];
             PrometTrouble same = near(waze, along, i.queueM);
             if (i.motorway) {
                 double[] toward = i.toward;
                 if (toward == null && i.direction == null && i.kind == PrometItem.JAM) toward = headsFor(i.text);
                 int way = PrometRoute.direction(lat, lon, cum, along, toward);
                 boolean unsure = way == PrometRoute.UNKNOWN && i.direction != null && same == null;
-                if (way == PrometRoute.OPPOSITE || unsure) continue;
+                // the other carriageway, as the pill decides it
+                if (unsure || !i.bothWays && PrometRoute.otherSide(way, passes[pass + 1])) continue;
             }
             // Waze measures its own route now; promet.si says what it is
             double start = i.kind == PrometItem.JAM && same != null ? same.along : along;

@@ -57,6 +57,22 @@ final class PrometRoute {
         return Arrays.copyOf(out, n);
     }
 
+    /** The metres along the route of every pass, without the sides: for what stands beside either carriageway. */
+    static double[] alongs(double[] lat, double[] lon, double[] cum, double pLat, double pLon, double maxM) {
+        double[] passes = passes(lat, lon, cum, pLat, pLon, maxM);
+        double[] out = new double[passes.length / 2];
+        for (int i = 0; i < out.length; i++) out[i] = passes[2 * i];
+        return out;
+    }
+
+    /** Metres from the car to the next of {@code alongs}, or -1 when the place is behind (or not on the route). */
+    static double ahead(double[] alongs, double carAlong) {
+        for (double a : alongs) {
+            if (a > carAlong + 30) return a - carAlong;
+        }
+        return -1;
+    }
+
     /** The index in {@code passes} of the next one, or -1 when the event is behind (or not on the route). */
     static int next(double[] passes, double carAlong) {
         for (int i = 0; i < passes.length; i += 2) {

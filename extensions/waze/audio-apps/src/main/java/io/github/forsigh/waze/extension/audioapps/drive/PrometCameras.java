@@ -537,7 +537,9 @@ final class PrometCameras {
     /** The card may stay: the same as {@link #free}, and nothing of Waze's came up where it is. */
     private static boolean stays(Activity a, float speed) {
         boolean small = card.shot.trouble == null;
-        return a == card.getContext() && free(a, speed, small ? null : card.shot.trouble.id)
+        // the screen turned or was split: the card's place was worked out for another window
+        return a == card.getContext() && a.getWindow().getDecorView().getWidth() == card.windowW
+                && free(a, speed, small ? null : card.shot.trouble.id)
                 && !PrometCameraPlace.hits(obstacles(a, small), card.at[0], card.at[1], card.at[2], card.at[3], 0);
     }
 
@@ -627,6 +629,7 @@ final class PrometCameras {
         final long upAt = SystemClock.elapsedRealtime();
         boolean told, near;
         final int[] at;
+        final int windowW;
         private final PrometCameraArt art;
         private final PrometCameraArt.Model m;
         final Picture picture;
@@ -637,10 +640,12 @@ final class PrometCameras {
             this.route = trip.route;
             this.m = m;
             this.at = at;
+            this.windowW = a.getWindow().getDecorView().getWidth();
             this.picture = picture;
             art = new PrometCameraArt(a.getResources().getDisplayMetrics().density);
             setElevation(DriveUi.dp(a, 10));
-            setContentDescription(m.title + ". " + m.place + ". " + m.age + ". " + Tr.t("Tap to close."));
+            setContentDescription(m.title + ". " + (m.place.isEmpty() ? "" : m.place + ". ") + m.age + ". "
+                    + Tr.t("Tap to close."));
             setOnClickListener(new OnClickListener() {
                 @Override
                 public void onClick(View v) {
