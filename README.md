@@ -34,9 +34,9 @@ You need Morphe Manager 2.11.0 or newer.
 ## Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v0.30.82.2](https://github.com/timopetric/waze-patches/releases/tag/v0.30.82.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;48 patches total
+> **[v0.30.82.3](https://github.com/timopetric/waze-patches/releases/tag/v0.30.82.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;49 patches total
 <details open>
-<summary>📦 Waze&nbsp;&nbsp;•&nbsp;&nbsp;48 patches</summary>
+<summary>📦 Waze&nbsp;&nbsp;•&nbsp;&nbsp;49 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -83,6 +83,7 @@ You need Morphe Manager 2.11.0 or newer.
 | **Resume drive prompt** | Adds a switch to hide Waze's offer to resume the last trip. | • When Waze offers to resume the last trip |
 | **Show FPS counter** | Adds a switch to show the map's frame rate at the top of the screen. |  |
 | **Skip sign-in** | Starts as a guest, straight to the map. |  |
+| **Slovenian road events (promet.si)** | Shows Slovenia's road events from promet.si on the map and warns of those on your route. |  |
 | **Smoother Android Auto map** | Smooths map movement on Android Auto. |  |
 | **Speed cameras** | Shows fixed speed cameras from Radarbot, on the phone and Android Auto. |  |
 | **Speed cameras everywhere** | Turns on Waze's danger-zone layer and runs our Speed cameras feed for exact camera pins and alerts where Waze only sends zones. Switch in Forsigh Patches (starts off; check local law). |  |
