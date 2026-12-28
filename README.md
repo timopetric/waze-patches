@@ -6,10 +6,9 @@ A fork of [Forsigh/waze-patches](https://github.com/Forsigh/waze-patches) for dr
 
 | Added | What you get | Where to turn it on |
 |---|---|---|
-| **Google Maps themes** | Google Maps colours for the map, by day and by night | **Theme** patch, or Forsigh Patches in Waze's settings |
-| **Slovenian road events (promet.si)** | Closures, accidents, jams and roadworks from the national traffic centre, on the map and ahead on your route | Its own patch, off by default |
-| **Road cameras (promet.si)** | The cameras on your route before you set off, and a picture of the jam ahead | Its own switch, off by default |
-| **Slovenian fuel prices (goriva.si)** | Current prices, diesel included, in the fuel planner | **Driving assistant** patch |
+| **Google Maps themes** | Google Maps colours for the map, by day and by night | In Waze: **Forsigh Patches** > **Customization** > **Day map** and **Night map** |
+
+Pick **Google Maps** for the day map and **Google Maps Night** for the night map, at the bottom of the list, then tap **Restart now**. Do it there rather than in Morphe: a theme chosen while patching doesn't show up when you install over an already patched Waze.
 
 Each addition lives on its own branch, so it can be offered to Forsigh separately.
 
@@ -26,7 +25,7 @@ You need Morphe Manager 2.11.0 or newer.
 **Already using Forsigh's patches?**
 
 1. Add this source, then turn Forsigh's source off. This one contains the same patches, and Morphe warns against mixing sources.
-2. When you choose patches for Waze, use Morphe's copy option to bring over your choices from Forsigh's source. Then turn on the new ones.
+2. When you choose patches for Waze, use Morphe's copy option to bring over your choices from Forsigh's source. Keep the **Theme** patch on.
 3. Patch the original Waze 5.30.0.0 and install it over your current one. If the same Morphe Manager made both, Waze keeps your account and settings.
 
 ## Patches
@@ -97,13 +96,7 @@ You need Morphe Manager 2.11.0 or newer.
 
 <!-- PATCHES_END -->
 
-## Data and privacy
-
-- **promet.si:** data from the Prometno-informacijski center za državne ceste, for non-commercial use. The app downloads the list for the whole country and never sends your position.
-- **goriva.si:** the app asks for stations around a rounded position, not your exact one.
-- Neither service is asked for anything while its switch is off.
-
-This project isn't affiliated with Waze, Google, Morphe, promet.si or goriva.si.
+This project isn't affiliated with Waze, Google or Morphe.
 
 ## Problems
 
@@ -121,12 +114,11 @@ Run `./gradlew buildAndroid` and the bundle lands in `patches/build/libs/patches
 
 **[Forsigh](https://github.com/Forsigh)** made and maintains the patches this fork is built on. If they're useful to you, [buy Forsigh a coffee](https://buymeacoffee.com/forsigh).
 
-The Google Maps colours come from [aaayd/waze-patches](https://github.com/aaayd/waze-patches) (GPLv3).
-
 From Forsigh's README: most of these patches started from someone else's work:
 
 - The **YouTube Music audio partner** patch comes from [Loupric/morphe-waze-music-patch](https://github.com/Loupric/morphe-waze-music-patch) (GPLv3). Forsigh extended it so it forces Waze's audio-extension switches rather than waiting on Waze's server flags.
 - **Unlock driver moods** and the resource refresh come from [aaayd/waze-custom-patches](https://github.com/aaayd/waze-custom-patches) (GPLv3).
+- The **Google Maps** map themes use colours from [aaayd/waze-patches](https://github.com/aaayd/waze-patches) (GPLv3).
 - **Disable Play Store updates** was adapted from [MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches) (GPLv3).
 - The in-app settings panel, audio apps, alert distances, speed cameras, map camera icons, Driving assistant, readably sized Picture-in-picture, road-feedback radar alerts, police controls and streamed stop-sign fetch come from pull requests by [@Raitofod](https://github.com/Raitofod) ([#30](https://github.com/Forsigh/waze-patches/pull/30), [#38](https://github.com/Forsigh/waze-patches/pull/38), [#39](https://github.com/Forsigh/waze-patches/pull/39), [#41](https://github.com/Forsigh/waze-patches/pull/41), [#50](https://github.com/Forsigh/waze-patches/pull/50), [#60](https://github.com/Forsigh/waze-patches/pull/60), [#65](https://github.com/Forsigh/waze-patches/pull/65), [#67](https://github.com/Forsigh/waze-patches/pull/67)). Forsigh moved them onto the in-app panel instead of their separate Mod settings page.
 - The speed-limit sign style, report speed limit, phone side of Keep Waze alive, and extra keys in Remove ads, police alerts and Alert distances come from [bearinmindcat/morphe-patches](https://github.com/bearinmindcat/morphe-patches) (GPLv3). The hook ideas, key names and AA pill seam behind **No Google Assistant**, **No AI reporting**, **Average speed zone bar** and **Speed cameras everywhere** were also cross-checked against their v2.10.6 (GPLv3); those four rows are Forsigh's own code, switches and layout, and all four appear in **Forsigh Patches**.

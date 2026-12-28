@@ -1,3 +1,11 @@
+## [0.30.82.1](https://github.com/timopetric/waze-patches/releases/tag/v0.30.82.1) (2026-12-28)
+
+First release of this fork, on top of Forsigh's 0.30.82, for Waze 5.30.0.0.
+
+- **Waze: Google Maps map themes.** "Google Maps" and "Google Maps Night" in Forsigh Patches > Customization > Day map and Night map. Roads, water, parks, labels and the route take Google's colours, with motorways and main roads made easier to tell apart. Traffic, closures and reports keep Waze's colours. Colours from aaayd/waze-patches.
+- **Waze: theme choice.** Pick the theme inside Waze and restart it. A theme chosen while patching doesn't show up when you install over an already patched Waze.
+- **Waze: not tested yet.** The themes were tested on an emulator with real maps, but not while navigating and not on Android Auto.
+
 ## [0.30.82](https://github.com/Forsigh/waze-patches/releases/tag/v0.30.82) (2026-12-24)
 
 - **Waze: lower the music by the alert's own type (PR #71 by Raitofod).** Fixes #69. The option read a sound's type from a JNI call current Waze voices never make, so every prompt counted as Directions and lowered the music with Speed cameras. Each sound now takes its type from the alert or road segment Waze presents just before asking for its voice, else from its sound queue item; each audible sound gets its own audio-focus request or releases focus when its type is switched off, and muted sounds make none. With the option off, sound behaves as before.
