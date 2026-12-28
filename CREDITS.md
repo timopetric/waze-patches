@@ -34,6 +34,11 @@ authors' credits live here and in the per-file headers. Thank you to all of them
 ## aaayd: Waze custom patches
 - Repository: https://github.com/aaayd/waze-custom-patches (GPLv3), release waze-5.25.0.1-1030736-patches-1.15, commit b6811e594b1ea51167f22535e9d7476cb3da7554
 - Used by: **Unlock driver moods** (their moods opening) and the resource refresh (SkinRefreshPatch).
+- Also [aaayd/waze-patches](https://github.com/aaayd/waze-patches) (GPLv3), commit b9d43c0: the **Theme** row's
+  **Google Maps** and **Google Maps Night** colours, from their `themes/day.colors.properties` and
+  `themes/night.colors.properties`. Changed here: applied at runtime as an appended block, one table for both
+  modes, roads that step up from small streets to main roads to motorways, a lighter night route with dimmer
+  driven and unpicked parts, and Waze's own colours for alternative routes.
 
 ## MorpheApp: morphe-patches
 - Repository: https://github.com/MorpheApp/morphe-patches (GPLv3, with the Section 7 notice terms in their NOTICE; the preserved notice travels in our file header)

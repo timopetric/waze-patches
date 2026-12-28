@@ -22,6 +22,11 @@ import java.util.zip.ZipEntry;
  * <p>Every substitution matches only stock values, so it is idempotent: an already-themed buffer
  * passes through untouched, and a future Waze build that renames a stock value simply degrades that
  * key to stock instead of crashing.
+ *
+ * <p>The two Google Maps themes are not palette substitutions: they keep Waze's skin text as shipped
+ * and append one marked block of nil-guarded {@code Colors.Group.key} overrides, which is cut off
+ * again before any other theme (or Stock) is applied. Their colours come from
+ * aaayd/waze-patches (GPLv3, see CREDITS.md), except the road ladder and the night route.
  */
 public final class MapThemeHook {
 
@@ -79,6 +84,87 @@ public final class MapThemeHook {
         put(STOCK_DAY_EDITOR, "street", "D2D7DB");
     }
 
+    private static final String GOOGLE_DAY = "Google Maps";
+    private static final String GOOGLE_NIGHT = "Google Maps Night";
+
+    /** Starts the appended block: everything from here to the end of a skin is ours. */
+    private static final String BLOCK_MARK = "\n-- forsigh:google-maps\n";
+
+    /**
+     * Road classes the editor skins colour their own way: a Google theme leaves those colours alone
+     * there and sets only the road names, which have to match its canvas.
+     */
+    private static final String EDITOR_ROADS = " Freeways Highways Primary Secondary Street Ramps Exit ";
+
+    private static final String FILL = "light_fill medium_fill strong_fill";
+    private static final String STROKE = "light_stroke medium_stroke strong_stroke";
+    private static final String LABEL = "light_label medium_label strong_label";
+    private static final String BIG_ROADS = "Freeways";
+    // "Highways" is Waze's name for main town streets: drawn thinner than Primary and Secondary.
+    private static final String MID_ROADS = "Primary Secondary Highways";
+    private static final String SMALL_ROADS = "Street Alleys Parking Pedestrian Private Trails4X4";
+    private static final String PATHS = "Trails Walkway";
+    private static final String WATER = "Rivers Lakes Sea";
+    private static final String ROUTE = "Navigation RoutePreviewSelected";
+    private static final String OTHER_ROUTES = "RoutePreviewUnselected RouteDetour";
+    private static final String DRIVEN = "RouteSnail ViaSnail";
+
+    /**
+     * {groups, keys, day colour, night colour}. A key one mode's skin lacks is skipped by its guard.
+     *
+     * <p>Not listed, so they stay Waze's: traffic, closure and event colours, and the green, blue and
+     * orange of alternative routes ({@code Alt...}), which tell the routes apart; Google Maps traffic
+     * draws free-flowing roads with that green.
+     *
+     * <p>Changed from the source, all for driving:
+     * <ul>
+     *   <li>Roads step up from small streets to main roads to motorways in both modes. The source
+     *       draws main roads by day paler than small streets, and at night every road the same.
+     *   <li>The night route is a lighter blue: the day blue all but vanishes on night streets (1.1:1).
+     *   <li>At night the driven part of the route, and routes not picked, are dimmer than the route.
+     * </ul>
+     */
+    private static final String[][] GOOGLE = {
+        {"General", "map_background missing", "F6F5F5", "1C2A40"},
+        {"General", "labels_bgcolor", "FFFFFF", "191D23"},
+        {"General", "map_one_way_color", "44566D", "C4CCD7"},
+        {"General", "map_points_color", "B8C9FE", "B8C9FE"},
+        {"General", "map_selection_color", "450EFB", "450EFB"},
+        {"Defaults", "fill", "CFD9E3", "3E5A77"},
+        {"Defaults", "strokes", "BDC8D0", "191D23"},
+        {"Defaults", "labels", "44566D", "C4CCD7"},
+        {"Defaults", "labels_bgcolor", "FFFFFF", "191D23"},
+        {BIG_ROADS, FILL, "8BA5C1", "86A9CD"},
+        {MID_ROADS + " Ramps Exit", FILL, "B4C3D3", "54769A"},
+        {SMALL_ROADS + " Railroads", FILL, "CFD9E3", "3E5A77"},
+        {BIG_ROADS + " " + MID_ROADS + " Ramps Exit " + SMALL_ROADS + " Railroads", STROKE, "BDC8D0", "191D23"},
+        {BIG_ROADS + " " + MID_ROADS + " " + SMALL_ROADS + " " + PATHS, LABEL, "44566D", "C4CCD7"},
+        {PATHS, FILL + " " + STROKE, "90D7BA", "196356"},
+        {"Ferry", STROKE + " " + LABEL, "0A8699", "8AB4F8"},
+        {"Cities Stations ParkingLots", "light_fill strong_fill", "F6F5F5", "1C2A40"},
+        {"Cities", LABEL, "354557", "C4CCD7"},
+        {"Stations", "strong_label", "44566D", "C4CCD7"},
+        {"ParkingLotsPins", "light_fill strong_fill", "CFD9E3", "3E5A77"},
+        {"Parks", "light_fill strong_fill", "C3F1D5", "144A57"},
+        {"Parks", "strong_label", "19865F", "82B891"},
+        {WATER, "strong_fill", "90DAEE", "00102E"},
+        {WATER, "strong_label", "0A8699", "8AB4F8"},
+        {"AdPinBusinessName", "labels_color", "44566D", "C4CCD7"},
+        {"AdPinBusinessName", "labels_outline_color", "FFFFFF", "191D23"},
+        {ROUTE, "fill", "450EFB", "4C9AFF"},
+        {ROUTE, "stroke", "23038E", "0A1F5C"},
+        {"Navigation", "labelBg", "23038E", "23038E"},
+        {"Navigation", "label", "FFFFFF", "FFFFFF"},
+        {OTHER_ROUTES, "fill", "B8C9FE", "7C88CC"},
+        {OTHER_ROUTES, "stroke", "3130F7", "3130F7"},
+        {DRIVEN, "fill", "B8C9FE", "2F66AD"},
+        {DRIVEN, "stroke", "3130F7", "0A1F5C"},
+        {"RouteDetour", "label", "354557", "C4CCD7"},
+        {"RouteDetour", "labelBg", "FFFFFF", "191D23"},
+        {"StopPoint", "fill stroke labelBg", "EA4335", "EA4335"},
+        {"StopPoint", "label", "FFFFFF", "FFFFFF"},
+    };
+
     static {
         Map<String, Map<String, String>> map = null;
             put(map, "AMOLED", new String[]{"map_background", "000000"});
@@ -105,6 +191,9 @@ public final class MapThemeHook {
             put(map, "Lavender", new String[]{"map_background", "F3F0FA", "freeways", "7E5BD0", "primary", "9B7BDD", "secondary", "BCA6EA", "highways", "BCA6EA", "street", "BCA6EA"});
             put(map, "Mint", new String[]{"map_background", "EFF6F0", "freeways", "3E9A63", "primary", "5FB381", "secondary", "93CDA9", "highways", "93CDA9", "street", "93CDA9"});
             put(map, "Coastal", new String[]{"map_background", "ECF3FA", "freeways", "3E7BC9", "primary", "6494D4", "secondary", "9DBEE6", "highways", "9DBEE6", "street", "9DBEE6"});
+            // Canvas only, for isDarkCanvas: the colours are the GOOGLE table's.
+            put(map, GOOGLE_DAY, new String[]{"map_background", "F6F5F5"});
+            put(map, GOOGLE_NIGHT, new String[]{"map_background", "1C2A40"});
     }
 
     /** The label family, day canvas -> night labels. */
@@ -204,6 +293,7 @@ public final class MapThemeHook {
      * was captured while themed still yields a true stock skin.
      */
     private static String toStock(String text, String fileName) {
+        text = strip(text);
         java.util.Map<String, String> stock;
         if (fileName.endsWith("editor.day.lua")) {
             stock = STOCK_DAY_EDITOR;
@@ -259,6 +349,45 @@ public final class MapThemeHook {
         }
     }
 
+    private static boolean isGoogle(String theme) {
+        return GOOGLE_DAY.equals(theme) || GOOGLE_NIGHT.equals(theme);
+    }
+
+    /** The skin without an appended Google block, exactly as it was before the block went on. */
+    private static String strip(String text) {
+        int mark = text.indexOf(BLOCK_MARK);
+        return mark < 0 ? text : text.substring(0, mark);
+    }
+
+    /** One theme applied to a skin, from whatever Google theme (or none) the text carried. */
+    private static String paint(String text, String theme, boolean night, String fileName) {
+        text = strip(text);
+        for (String[] pair : pairs(theme, night)) {
+            text = text.replace(pair[0], pair[1]);
+        }
+        return isGoogle(theme) ? text + block(theme, fileName.contains(".editor.")) : text;
+    }
+
+    /** Lines are nil-guarded: a key or group a future Waze build drops is skipped, not an error. */
+    private static String block(String theme, boolean editor) {
+        int column = GOOGLE_NIGHT.equals(theme) ? 3 : 2;
+        StringBuilder out = new StringBuilder(BLOCK_MARK);
+        for (String[] row : GOOGLE) {
+            for (String group : row[0].split(" ")) {
+                if (editor && !LABEL.equals(row[1]) && EDITOR_ROADS.contains(" " + group + " ")) {
+                    continue;
+                }
+                for (String key : row[1].split(" ")) {
+                    String path = "Colors." + group + "." + key;
+                    out.append("if Colors.").append(group).append(" and ").append(path)
+                            .append(" ~= nil then ").append(path).append(" = rgb(0x")
+                            .append(row[column]).append(") end\n");
+                }
+            }
+        }
+        return out.toString();
+    }
+
     private static void rewrite(File pristineDir, File skinsDir, String name, String theme, boolean night) {
         try {
             File live = new File(skinsDir, name);
@@ -286,9 +415,7 @@ public final class MapThemeHook {
             }
             String text = original;
             if (theme != null && THEMES.containsKey(theme)) {
-                for (String[] pair : pairs(theme, night)) {
-                    text = text.replace(pair[0], pair[1]);
-                }
+                text = paint(text, theme, night, name);
             }
             String current = read(live);
             if (!text.equals(current)) {
@@ -396,7 +523,7 @@ public final class MapThemeHook {
 
     /** loadSkinJNI seam: the bridge hands us the whole skin file. */
     public static byte[] apply(byte[] data, String assetName) {
-        return transform(data, data == null ? 0 : data.length, assetName, STOCK, STOCK);
+        return transform(data, data == null ? 0 : data.length, assetName, STOCK, STOCK, true);
     }
 
     /**
@@ -406,7 +533,7 @@ public final class MapThemeHook {
      */
     public static byte[] apply(byte[] data, String assetName, String defaults) {
         String[] split = split(defaults);
-        return transform(data, data == null ? 0 : data.length, assetName, split[0], split[1]);
+        return transform(data, data == null ? 0 : data.length, assetName, split[0], split[1], true);
     }
 
     /** Extractor seam: rewrite the read bytes in place and report the new length. */
@@ -420,7 +547,8 @@ public final class MapThemeHook {
             return length;
         }
         String[] split = split(defaults);
-        byte[] out = transform(buffer, length, entry.getName(), split[0], split[1]);
+        boolean whole = entry.getSize() < 0 || entry.getSize() == length;
+        byte[] out = transform(buffer, length, entry.getName(), split[0], split[1], whole);
         if (out == null || out == buffer || out.length > buffer.length) {
             return length;
         }
@@ -448,7 +576,8 @@ public final class MapThemeHook {
         return new String[]{day, night};
     }
 
-    private static byte[] transform(byte[] data, int length, String name, String dayDefault, String nightDefault) {
+    private static byte[] transform(byte[] data, int length, String name, String dayDefault, String nightDefault,
+            boolean whole) {
         try {
             if (data == null || name == null || length <= 0) {
                 return data;
@@ -466,11 +595,12 @@ public final class MapThemeHook {
             if (theme == null || STOCK.equals(theme) || !THEMES.containsKey(theme)) {
                 return data;
             }
-            String text = new String(data, 0, length, "UTF-8");
-            for (String[] pair : pairs(theme, night)) {
-                text = text.replace(pair[0], pair[1]);
+            // A block appended after part of a file would break the skin.
+            if (!whole && isGoogle(theme)) {
+                return data;
             }
-            return text.getBytes("UTF-8");
+            String text = new String(data, 0, length, "UTF-8");
+            return paint(text, theme, night, name).getBytes("UTF-8");
         } catch (Throwable ignored) {
             // A skin we cannot rewrite must still load: hand back what Waze gave us.
             return data;
@@ -485,7 +615,8 @@ public final class MapThemeHook {
         }
         Map<String, String> wanted = THEMES.get(theme);
         List<String[]> pairs = new ArrayList<>();
-        if (wanted != null) {
+        // A Google block sets its labels itself, so no palette line or label swap is needed.
+        if (wanted != null && !isGoogle(theme)) {
             Map<String, String> driving = night ? STOCK_NIGHT : STOCK_DAY;
             Map<String, String> editor = night ? STOCK_NIGHT_EDITOR : STOCK_DAY_EDITOR;
             for (Map.Entry<String, String> entry : wanted.entrySet()) {

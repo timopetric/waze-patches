@@ -33,6 +33,10 @@ import app.morphe.patcher.patch.PatchException
  * A theme carries a canvas, not a mode: a dark canvas in the day slot (or a light canvas at
  * night) also swaps the map-text family to the other mode's values, so labels never sit
  * black-on-black on a themed map - see `DAY_TEXT_TO_NIGHT` below.
+ *
+ * `Google Maps` and `Google Maps Night` carry no palette pairs: the runtime hook appends a block of
+ * renderer colours to the skin instead (the table is in `MapThemeHook`; colours from
+ * aaayd/waze-patches, GPLv3, see CREDITS.md).
  */
 
 /** Stock night palettes (driving map and editor), measured on Waze 5.24.90.901 through 5.25.4.900. */
@@ -274,7 +278,13 @@ internal val THEMES = linkedMapOf(
         "highways" to "9DBEE6",
         "street" to "9DBEE6",
     ),
+    // Empty on purpose: see BLOCK_THEMES.
+    "Google Maps" to emptyMap(),
+    "Google Maps Night" to emptyMap(),
 )
+
+/** Themes painted by an appended colour block in the runtime hook, not by palette pairs. */
+internal val BLOCK_THEMES = setOf("Google Maps", "Google Maps Night")
 
 /** The selector choices shared by both slots: Stock (untouched) plus the whole catalog. */
 internal val THEME_CHOICES: Map<String, String> = linkedMapOf<String, String>("Stock" to "Stock").apply {

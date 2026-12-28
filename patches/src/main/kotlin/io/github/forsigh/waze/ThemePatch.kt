@@ -175,19 +175,21 @@ val themePatch = bytecodePatch(
         // Palette pairs plus - when the theme's canvas clashes with the mode - the twelve-line
         // map-text swap, so labels stay readable on the themed background.
         val nightPairs = (nightWanted?.let { replacementPairs(it, STOCK_NIGHT, STOCK_NIGHT_EDITOR) } ?: emptyList()) +
-            (if (nightWanted != null && !isDarkCanvas(nightWanted)) NIGHT_TEXT_TO_DAY else emptyList())
+            (if (nightWanted != null && night !in BLOCK_THEMES && !isDarkCanvas(nightWanted)) NIGHT_TEXT_TO_DAY else emptyList())
         val dayPairs = (dayWanted?.let { replacementPairs(it, STOCK_DAY, STOCK_DAY_EDITOR) } ?: emptyList()) +
-            (if (dayWanted != null && isDarkCanvas(dayWanted)) DAY_TEXT_TO_NIGHT else emptyList())
+            (if (dayWanted != null && day !in BLOCK_THEMES && isDarkCanvas(dayWanted)) DAY_TEXT_TO_NIGHT else emptyList())
         val emitNight = runtime || nightPairs.isNotEmpty()
         val emitDay = runtime || dayPairs.isNotEmpty()
         val nightLabel = when {
             runtime -> "In-app (picked in Forsigh Waze Settings)"
             nightWanted == null -> "Stock (untouched)"
+            night in BLOCK_THEMES -> "$night (colour block)"
             else -> "$night (${nightPairs.size} pairs)"
         }
         val dayLabel = when {
             runtime -> "In-app (picked in Forsigh Waze Settings)"
             dayWanted == null -> "Stock (untouched)"
+            day in BLOCK_THEMES -> "$day (colour block)"
             else -> "$day (${dayPairs.size} pairs)"
         }
 
