@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "0.30.82",
+  "version": "0.30.82.1",
   "patches": [
     {
       "name": "Accept AARE as car host",
@@ -1781,6 +1781,8 @@
             "Lavender": "Lavender",
             "Mint": "Mint",
             "Coastal": "Coastal",
+            "Google Maps": "Google Maps",
+            "Google Maps Night": "Google Maps Night",
             "In-app (pick inside Waze)": "In-app"
           }
         },
@@ -1817,6 +1819,8 @@
             "Lavender": "Lavender",
             "Mint": "Mint",
             "Coastal": "Coastal",
+            "Google Maps": "Google Maps",
+            "Google Maps Night": "Google Maps Night",
             "In-app (pick inside Waze)": "In-app"
           }
         }
