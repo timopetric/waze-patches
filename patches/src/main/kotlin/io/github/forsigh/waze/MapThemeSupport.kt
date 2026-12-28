@@ -5,11 +5,10 @@ import app.morphe.patcher.patch.PatchException
 /**
  * Shared machinery for the map-theme row (`ThemePatch`).
  *
- * A theme is a palette substitution that runs at RUNTIME, inside the app: Waze streams its skin
- * files through two points (the resource extractor on first run, and the loadSkinJNI bridge when
- * it refreshes or re-reads a skin), and the hooks this patch installs rewrite the palette lines
- * on the way through. The files inside the APK stay exactly as Waze built them - nothing is
- * written to disk - which is what keeps a themed build packable by every Morphe version. (An
+ * A theme is a palette substitution that runs at RUNTIME, inside the app: the hooks this patch
+ * installs rewrite the palette lines of the skins Waze has unpacked into its data directory. The
+ * files inside the APK stay exactly as Waze built them, which is what keeps a themed build
+ * packable by every Morphe version. (An
  * earlier build of this row edited the asset files themselves; current Morphe packers then emit
  * zip folder records that Waze's renderer crashes on at launch, so the files stay untouched.)
  *
@@ -35,8 +34,8 @@ import app.morphe.patcher.patch.PatchException
  * black-on-black on a themed map - see `DAY_TEXT_TO_NIGHT` below.
  *
  * `Google Maps` and `Google Maps Night` carry no palette pairs: the runtime hook appends a block of
- * renderer colours to the skin instead (the table is in `MapThemeHook`; colours from
- * aaayd/waze-patches, GPLv3, see CREDITS.md).
+ * renderer colours, traffic colours and road widths to the skin instead (the tables are in
+ * `MapThemeHook`; the idea and a few colours from aaayd/waze-patches, GPLv3, see CREDITS.md).
  */
 
 /** Stock night palettes (driving map and editor), measured on Waze 5.24.90.901 through 5.25.4.900. */

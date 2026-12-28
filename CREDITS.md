@@ -23,7 +23,7 @@ authors' credits live here and in the per-file headers. Thank you to all of them
 - Changed here: their Mod settings page was dropped - every feature hangs off the in-app panel instead, the
   switch and units live in `forsigh_settings.xml`, and every lambda became an anonymous class so D8 cannot
   emit default-package synthetics that collide with Waze's own classes. The settings entry lands through the
-  panel's own tree hook, and the skin writes the theme picker makes are atomic.
+  panel's own tree hook, and the map themes write their skins atomically.
 
 ## Loupric: Morphe Waze music patch
 - Repository: https://github.com/Loupric/morphe-waze-music-patch (GPLv3), release v1.0.2, commit e9de88d0e579c19e8b71ee37f287eac6e48f5979
@@ -35,10 +35,10 @@ authors' credits live here and in the per-file headers. Thank you to all of them
 - Repository: https://github.com/aaayd/waze-custom-patches (GPLv3), release waze-5.25.0.1-1030736-patches-1.15, commit b6811e594b1ea51167f22535e9d7476cb3da7554
 - Used by: **Unlock driver moods** (their moods opening) and the resource refresh (SkinRefreshPatch).
 - Also [aaayd/waze-patches](https://github.com/aaayd/waze-patches) (GPLv3), commit b9d43c0: the **Theme** row's
-  **Google Maps** and **Google Maps Night** colours, from their `themes/day.colors.properties` and
-  `themes/night.colors.properties`. Changed here: applied at runtime as an appended block, one table for both
-  modes, roads that step up from small streets to main roads to motorways, a lighter night route with dimmer
-  driven and unpicked parts, and Waze's own colours for alternative routes.
+  **Google Maps** and **Google Maps Night** themes: the idea, which skin keys to set, and a few of the colours,
+  from their `themes/day.colors.properties` and `themes/night.colors.properties`. Changed here: most colours are
+  measured on current Google Maps pictures, traffic colours and road widths are new, and all of it is applied at
+  runtime as an appended block.
 
 ## MorpheApp: morphe-patches
 - Repository: https://github.com/MorpheApp/morphe-patches (GPLv3, with the Section 7 notice terms in their NOTICE; the preserved notice travels in our file header)

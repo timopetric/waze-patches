@@ -42,9 +42,8 @@ public final class ForsighSettings {
                 // No skin rewrite here. Waze unpacks and reads its skins from inside its own start-up,
                 // and rewriting the files from Application.onCreate races that: on a device with the
                 // A/B "experiment" skin set the map came up blank (flat canvas, no roads) because the
-                // files changed under the loader. The extractor hook already paints the bytes as they
-                // are unpacked, and the picker writes the files when a theme is picked, so the launch
-                // path touches nothing.
+                // files changed under the loader. MapThemeHook.onSkinsReady writes them, from the
+                // point where Waze has finished unpacking and has not started reading.
             }
         } catch (Throwable ignored) {
         }
@@ -92,7 +91,7 @@ public final class ForsighSettings {
         prefs(context).edit().putBoolean(key, value).apply();
     }
 
-    /** A string setting, for choices that are not on/off (the map themes). */
+    /** A string setting, for choices that are not on/off (the map themes). Null forgets it. */
     public static void setText(Context context, String key, String value) {
         prefs(context).edit().putString(key, value).apply();
     }
