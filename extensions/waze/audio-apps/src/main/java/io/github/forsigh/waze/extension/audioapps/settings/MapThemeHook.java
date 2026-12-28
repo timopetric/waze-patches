@@ -115,23 +115,23 @@ public final class MapThemeHook {
      * off-white, indigo route), at night navigation on the phone and on Android Auto (navy land, teal
      * parks, cyan route). Where Google has no counterpart, or its colour could not be read while
      * driving, the value is our own: the steps between road classes, label edges, alternative routes
-     * at night, and the night greens, which are dimmed so that the route stands out.
+     * at night, and the night traffic greens, which are dimmed so that the route stands out.
      */
     private static final String[][] GOOGLE = {
         {"General", "map_background", "F6F7F2", "1F3D59"},
         {"General", "labels_bgcolor", "FFFFFF", "0B1F31"},
         {"General", "map_selection_color", "4E22FB", "1CDCF4"},
-        {"Defaults", "fill", "AFB8C9", "3B5B7C"},
+        {"Defaults", "fill", "AFB8C9", "4F6690"},
         {"Defaults", "strokes", "99A6B9", "0B1F31"},
         {"Defaults", "labels", "4D5D6F", "E3EBEF"},
         {"Defaults", "labels_bgcolor", "FFFFFF", "0B1F31"},
         // Near, then far.
         {"Freeways", "strong_fill", "8A97AC", "8D9FB6"},
         {"Freeways", "medium_fill light_fill", "9BB0CB", "B0C1D1"},
-        {"Primary", FILL, "99A6B9", "637599"},
-        {MID_ROADS, FILL, "A4B0C0", "55698A"},
-        {SMALL_ROADS, "strong_fill", "AFB8C9", "3B5B7C"},
-        {SMALL_ROADS, "medium_fill light_fill", "BCC5D3", "34526F"},
+        {"Primary", FILL, "99A6B9", "6E84B6"},
+        {MID_ROADS, FILL, "A4B0C0", "657AAC"},
+        {SMALL_ROADS, "strong_fill", "AFB8C9", "4F6690"},
+        {SMALL_ROADS, "medium_fill light_fill", "BCC5D3", "455A7D"},
         {"Freeways Primary " + MID_ROADS + " " + SMALL_ROADS, STROKE, "99A6B9", "0B1F31"},
         {"Freeways Primary Secondary Highways " + SMALL_ROADS + " " + PATHS, LABEL, "4D5D6F", "E3EBEF"},
         {"Railroads", FILL + " " + STROKE, "B9C3CE", "4A6178"},
@@ -142,7 +142,7 @@ public final class MapThemeHook {
         {"Stations ParkingLots", "light_fill strong_fill", "E8E9ED", "27405F"},
         {"Stations", "strong_label", "5D7087", "A9B5C3"},
         {"ParkingLotsPins", "light_fill strong_fill", "CBD9E6", "3B5B7C"},
-        {"Parks", "light_fill strong_fill", "C7F3C2", "014D67"},
+        {"Parks", "light_fill strong_fill", "C7F3C2", "005E72"},
         {"Parks", "strong_label", "0F6B49", "9CC0B2"},
         {WATER, "strong_fill", "90DAEE", "00173B"},
         {WATER, "strong_label", "0A7285", "8AB4F8"},
