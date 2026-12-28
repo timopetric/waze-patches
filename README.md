@@ -6,9 +6,9 @@ A fork of [Forsigh/waze-patches](https://github.com/Forsigh/waze-patches) for dr
 
 | Added | What you get | Where to turn it on |
 |---|---|---|
-| **Google Maps themes** | Google Maps colours for the map, by day and by night | In Waze: **Forsigh Patches** > **Customization** > **Day map** and **Night map** |
+| **Google Maps themes** | Google Maps colours, road widths and turn arrow for the map, by day and by night | In Waze: **Forsigh Patches** > **Customization** > **Day map** and **Night map**. Or in Morphe: the options of the **Theme** patch |
 
-Pick **Google Maps** for the day map and **Google Maps Night** for the night map, at the bottom of the list, then tap **Restart now**. Do it there rather than in Morphe: a theme chosen while patching doesn't show up when you install over an already patched Waze.
+Pick **Google Maps** for the day map and **Google Maps Night** for the night map, at the bottom of the list, then tap **Restart now**. You can also choose them while patching. The newest choice counts: a different theme picked in Morphe replaces the one picked in Waze, and the other way round.
 
 Each addition lives on its own branch, so it can be offered to Forsigh separately.
 
