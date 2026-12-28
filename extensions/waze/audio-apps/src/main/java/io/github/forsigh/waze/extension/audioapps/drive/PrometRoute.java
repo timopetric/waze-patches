@@ -97,6 +97,16 @@ final class PrometRoute {
         return new double[] {lat[i], lon[i], cum[i]};
     }
 
+    /** {lat, lon} at that many metres, between the route's points; clamped to the route. */
+    static double[] point(double[] lat, double[] lon, double[] cum, double along) {
+        int i = Arrays.binarySearch(cum, along);
+        if (i < 0) i = -i - 2;
+        i = Math.max(0, Math.min(cum.length - 2, i));
+        double len = cum[i + 1] - cum[i];
+        double t = len <= 0 ? 0 : Math.max(0, Math.min(1, (along - cum[i]) / len));
+        return new double[] {lat[i] + t * (lat[i + 1] - lat[i]), lon[i] + t * (lon[i + 1] - lon[i])};
+    }
+
     static double metres(double lat1, double lon1, double lat2, double lon2) {
         double x = (lon2 - lon1) * 111_320.0 * Math.cos(Math.toRadians((lat1 + lat2) / 2));
         double y = (lat2 - lat1) * 110_574.0;

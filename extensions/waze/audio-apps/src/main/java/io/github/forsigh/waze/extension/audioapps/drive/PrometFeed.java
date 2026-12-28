@@ -11,8 +11,9 @@ import java.util.zip.GZIPInputStream;
 
 /**
  * The two things asked of the network: a content of promet.si's map, and a camera's picture. HTTPS
- * only, no redirects, size caps and timeouts; nothing about the driver goes out (no position, no
- * cookie set by us, a user id of zeros).
+ * only, no redirects, size caps and timeouts; no position, no cookie set by us and a user id of zeros
+ * are sent. Which cameras' pictures are asked for does tell the camera server, with the phone's IP
+ * address, roughly where the route leads: with a road camera choice on they load while driving.
  */
 final class PrometFeed {
     private static final String URL_AGG = "https://www.promet.si/dc/agg";
@@ -25,6 +26,8 @@ final class PrometFeed {
         final int code;
         /** The body of a 200, else null. */
         final byte[] body;
+        /** Milliseconds since the body was last changed, by the server's own clocks; -1 when it does not say. */
+        long ageMs = -1;
 
         Answer(int code, byte[] body) {
             this.code = code;
@@ -101,7 +104,9 @@ final class PrometFeed {
             InputStream in = c.getInputStream();
             if ("gzip".equalsIgnoreCase(c.getContentEncoding())) in = new GZIPInputStream(in);
             try (InputStream s = in) {
-                return new Answer(code, read(s, max));
+                Answer answer = new Answer(code, read(s, max));
+                answer.ageMs = PrometPicture.age(c.getDate(), c.getLastModified());
+                return answer;
             }
         } catch (Throwable t) {
             return new Answer(code == 200 ? 0 : code, null);

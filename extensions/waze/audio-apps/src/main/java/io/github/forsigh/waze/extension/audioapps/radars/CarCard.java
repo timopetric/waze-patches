@@ -156,7 +156,8 @@ public final class CarCard {
 
     /** Pure ID check for unit tests and {@link #isOwnAlert}. */
     public static boolean isOwnAlertId(int id) {
-        return id == ALERT_ID || id == io.github.forsigh.waze.extension.audioapps.drive.CarNotice.ALERT_ID;
+        return id == ALERT_ID || id == io.github.forsigh.waze.extension.audioapps.drive.CarNotice.ALERT_ID
+                || id == io.github.forsigh.waze.extension.audioapps.drive.PrometCameraCar.ALERT_ID;
     }
 
     /**

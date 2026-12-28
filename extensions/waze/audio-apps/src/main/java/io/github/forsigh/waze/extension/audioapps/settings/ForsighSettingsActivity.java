@@ -242,9 +242,10 @@ public final class ForsighSettingsActivity extends Activity {
             addRow("alerts", switchRow(Tr.t("Roadworks (promet.si)"),
                     Tr.t("About a hundred more marks on the map, also announced on your route. Only with the road events on."),
                     io.github.forsigh.waze.extension.audioapps.drive.Promet.KEY_ROADWORKS, false, false));
-            addRow("alerts", switchRow(Tr.t("Road cameras (promet.si)"),
-                    Tr.t("Camera marks on the map. Tap one while stopped to see its picture. Only with the road events on."),
-                    io.github.forsigh.waze.extension.audioapps.drive.Promet.KEY_CAMERAS, false, false));
+            addRow("alerts", roadCamerasRow());
+            addRow("alerts", switchRow(Tr.t("Camera pictures on Android Auto"),
+                    Tr.t("Experimental. An alert offers the picture; it shows on the turn card for a few seconds after you tap."),
+                    io.github.forsigh.waze.extension.audioapps.drive.Promet.KEY_CAMERAS_CAR, false, false));
         }
 
         if (hasCarAlertCard) {
@@ -1418,6 +1419,50 @@ public final class ForsighSettingsActivity extends Activity {
                     ForsighSettings.markPending(ForsighSettingsActivity.this, key);
                     refreshBar();
                 }
+            }
+        });
+        return row;
+    }
+
+    /** promet.si's road cameras: off, at jams and closures ahead, or the next one all the time. */
+    private View roadCamerasRow() {
+        final String key = io.github.forsigh.waze.extension.audioapps.drive.Promet.KEY_CAMERAS;
+        final String[] labels = {Tr.t("Off"), Tr.t("At jams and closures ahead"), Tr.t("Next camera on my route")};
+        final String[] about = {Tr.t("No camera marks and no pictures."),
+                Tr.t("A picture for ten seconds when something is ahead. Camera marks on the map, and a list of the route's cameras before you set off."),
+                Tr.t("The next camera's picture stays on the phone's map while you drive, and one more at jams and closures.")};
+        LinearLayout row = rowShell();
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.addView(text(Tr.t("Road cameras (promet.si)"), 17, textColor(), false));
+        final TextView sub = text("", 13, mutedColor(), false);
+        sub.setPadding(0, dp(3), 0, 0);
+        column.addView(sub);
+        row.addView(column, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView chevron = text("\u203A", 24, mutedColor(), false);
+        chevron.setGravity(Gravity.CENTER);
+        row.addView(chevron, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        final int[] mode = {java.util.Arrays.asList("0", "1", "2").indexOf(
+                io.github.forsigh.waze.extension.audioapps.drive.Promet.camerasChoice(this))};
+        if (mode[0] < 0) mode[0] = 0;
+        final String loads = Tr.t("Camera pictures are loaded from kamere.dars.si while you drive, so it can tell roughly where you are heading.");
+        sub.setText(labels[mode[0]] + ". " + about[mode[0]] + (mode[0] == 0 ? "" : " " + loads));
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new android.app.AlertDialog.Builder(ForsighSettingsActivity.this,
+                        android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle(Tr.t("Road cameras (promet.si)"))
+                        .setSingleChoiceItems(labels, mode[0], new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface dialog, int which) {
+                                mode[0] = which;
+                                ForsighSettings.setText(ForsighSettingsActivity.this, key, String.valueOf(which));
+                                sub.setText(labels[which] + ". " + about[which] + (which == 0 ? "" : " " + loads));
+                                dialog.dismiss();
+                            }
+                        })
+                        .show();
             }
         });
         return row;

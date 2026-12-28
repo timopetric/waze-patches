@@ -166,7 +166,8 @@ public final class Hud {
             }
         }
         boolean hidden = view == null || view.getVisibility() != View.VISIBLE;
-        boolean shouldShow = !visible().isEmpty() && !RadarApi.carActive() && !StopsEtaUi.isDrawerExpanded();
+        boolean shouldShow = !visible().isEmpty() && !RadarApi.carActive() && !StopsEtaUi.isDrawerExpanded()
+                && !PrometCameras.cardUp();
         if (changed || hidden == shouldShow) redraw();
         else if (view != null) view.reposition();
         RadarApi.repositionCard();
@@ -183,6 +184,30 @@ public final class Hud {
             }
         });
         return list.size() > MAX_LINES ? list.subList(0, MAX_LINES) : list;
+    }
+
+    /**
+     * A pill that must be seen is up: no camera picture then. Only promet.si's own words on the event the
+     * picture is of ({@code own}, or null) may give way to it.
+     */
+    static boolean urgent(String own) {
+        for (Line l : LINES.values()) {
+            if (!isBadge(l.id) && !isDismissible(l.prio) && !l.id.equals("promet:" + own)) return true;
+        }
+        return false;
+    }
+
+    /** {left, top, right, bottom} of the pills in the window, empty while none are on the screen. */
+    static int[] box() {
+        if (view == null || !view.isShown() || view.getWidth() == 0 || view.getHeight() == 0) return new int[4];
+        int[] at = new int[2];
+        view.getLocationInWindow(at);
+        return new int[] {at[0], at[1], at[0] + view.getWidth(), at[1] + view.getHeight()};
+    }
+
+    /** The camera picture came or went. */
+    static void refresh() {
+        redraw();
     }
 
     static void attach(Activity activity) {
@@ -213,7 +238,8 @@ public final class Hud {
         Activity a = host;
         List<Line> lines = visible();
         // with a car screen up the phone shows Waze's step list: pills would cover it, the car shows them
-        if (a == null || inPip || lines.isEmpty() || RadarApi.carActive() || StopsEtaUi.isDrawerExpanded()) {
+        if (a == null || inPip || lines.isEmpty() || RadarApi.carActive() || StopsEtaUi.isDrawerExpanded()
+                || PrometCameras.cardUp()) {
             if (view != null) view.setVisibility(View.GONE);
             return;
         }
