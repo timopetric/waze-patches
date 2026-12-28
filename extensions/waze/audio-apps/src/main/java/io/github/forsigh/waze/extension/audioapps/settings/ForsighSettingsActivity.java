@@ -50,6 +50,8 @@ public final class ForsighSettingsActivity extends Activity {
     private TextView barAction;
     private TextView barNote;
     private ScrollView scroll;
+    /** The section left open, so a redraw after a choice does not fold it. */
+    private String openKey;
     /** Resting bottom padding of the list: the bar must not hide the last rows. */
     private int basePadBottom;
 
@@ -96,6 +98,7 @@ public final class ForsighSettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (state != null) openKey = state.getString("open");
         Tr.init(this);
         lang = Tr.lang();
         io.github.forsigh.waze.extension.audioapps.DebugLog.init(this);
@@ -359,6 +362,15 @@ public final class ForsighSettingsActivity extends Activity {
 
         setContentView(root);
         refreshBar();
+        if (state != null) {
+            final int y = state.getInt("scroll");
+            scroll.post(new Runnable() {
+                @Override
+                public void run() {
+                    scroll.scrollTo(0, y);
+                }
+            });
+        }
     }
 
     /**
@@ -654,6 +666,7 @@ public final class ForsighSettingsActivity extends Activity {
                             other.setTextColor(mutedColor());
                         }
                     }
+                    openKey = isOpen ? null : key;
                     if (!isOpen) {
                         rows.setVisibility(View.VISIBLE);
                         arrow.setText("\u25BE");
@@ -816,7 +829,7 @@ public final class ForsighSettingsActivity extends Activity {
             int count = rowCounts.get(key) == null ? 0 : rowCounts.get(key);
             if (rows == null || count == 0) continue;
             boolean alwaysOpen = "audio".equals(key);
-            list.addView(sectionCard(key, sectionTitle(key), !alwaysOpen, alwaysOpen));
+            list.addView(sectionCard(key, sectionTitle(key), !alwaysOpen, alwaysOpen || key.equals(openKey)));
         }
     }
 
@@ -1889,6 +1902,13 @@ public final class ForsighSettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshBar();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("open", openKey);
+        state.putInt("scroll", scroll == null ? 0 : scroll.getScrollY());
     }
 
     /** True for Waze 5.29.x and newer (including 5.30+). Pure. */
