@@ -7,8 +7,11 @@ A fork of [Forsigh/waze-patches](https://github.com/Forsigh/waze-patches) for dr
 | Added | What you get | Where to turn it on |
 |---|---|---|
 | **Google Maps themes** | Google Maps colours, road widths and turn arrow for the map, by day and by night | In Waze: **Forsigh Patches** > **Customization** > **Day map** and **Night map**. Or in Morphe: the options of the **Theme** patch |
+| **Slovenian road events (promet.si)** | Closures, accidents, jams, breakdowns and roadworks from promet.si on the map, and a notice for those ahead on your route. Also marks for the road cameras: tap one while stopped to see its picture | In Morphe: tick **Slovenian road events (promet.si)**. Then in Waze: **Forsigh Patches** > **Alerts** > **Slovenian road events (promet.si)** |
 
 Pick **Google Maps** for the day map and **Google Maps Night** for the night map, at the bottom of the list, then tap **Restart now**. You can also choose them while patching. The newest choice counts: a different theme picked in Morphe replaces the one picked in Waze, and the other way round.
+
+Road events, roadworks and camera pictures come from the Prometno-informacijski center za državne ceste ([promet.si](https://www.promet.si)), for non-commercial use. The app downloads the list for the whole country and doesn't send your position.
 
 Each addition lives on its own branch, so it can be offered to Forsigh separately.
 

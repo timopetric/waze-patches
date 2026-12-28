@@ -1,3 +1,9 @@
+## [0.30.82.3](https://github.com/timopetric/waze-patches/releases/tag/v0.30.82.3) (2026-12-28)
+
+- **Waze: Slovenian road events from promet.si.** Closures, accidents, jams, breakdowns and roadworks on the map, and a notice for those ahead on your route. Road cameras get a mark too: tap one while stopped to see its picture. The patch is new, so tick "Slovenian road events (promet.si)" in Morphe, then turn it on in Forsigh Patches > Alerts. Your position is not sent.
+- **Waze: Forsigh Patches keeps its place.** The section you had open stays open after you choose something, so you can set the day and the night map one after the other.
+- **Waze: not tested yet.** Tested on an emulator with live promet.si data and simulated drives, but not while navigating with a real route and not on Android Auto. The emulator drew about 8 % fewer frames while driving with the marks on; on a phone this has not been measured.
+
 ## [0.30.82.2](https://github.com/timopetric/waze-patches/releases/tag/v0.30.82.2) (2026-12-28)
 
 - **Waze: the map theme you chose last is the one you see.** A theme chosen while patching now also shows when you install over an already patched Waze, and Forsigh Patches > Customization shows the theme that is really in use. Before, Waze kept its old map files and an older choice could win.
