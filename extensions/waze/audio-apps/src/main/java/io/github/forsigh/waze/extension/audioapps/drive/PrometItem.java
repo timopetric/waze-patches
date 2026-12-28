@@ -22,6 +22,8 @@ final class PrometItem {
     String text = "";
     boolean motorway;
     int delayS;
+    /** Metres of queue from the item's place on, in the driving direction; 0 when there is none. */
+    int queueM;
     /** Epoch milliseconds, 0 when promet.si gives none. */
     long from, to, expectedEnd;
     /** "v smeri Kopra" / "proti Hočam" as the text says it, or null. */
@@ -56,6 +58,7 @@ final class PrometItem {
             String category = string(f, "Kategorija");
             item.motorway = category.startsWith("A") || category.startsWith("H");
             item.delayS = (int) Math.max(0, Math.min(86_400, number(f, "DelaySeconds")));
+            item.queueM = (int) Math.max(0, Math.min(100_000, number(f, "QueueLength")));
             item.from = time(string(f, "VeljavnostOd"));
             item.to = time(string(f, "VeljavnostDo"));
             item.expectedEnd = time(string(f, "PredvidenKonec"));
@@ -137,15 +140,20 @@ final class PrometItem {
             if ("proti".equals(phrase[0])) best = phrase; // "iz smeri A proti B" heads for B
         }
         direction = best[0] + " " + best[1];
-        String name = best[1].toLowerCase(Locale.ROOT);
-        if (name.contains("dolenjsk")) return; // Jesenice na Dolenjskem is not the Jesenice below
+        toward = place(best[1]);
+    }
+
+    /** {lat, lon} of the place a (declined) name starts with, or null when it is not one we know. */
+    static double[] place(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        if (lower.contains("dolenjsk")) return null; // Jesenice na Dolenjskem is not the Jesenice above
         for (String[] place : PLACES) {
             // at most a two-letter ending: "Kranja" is Kranj, "Kranjske Gore" is not
-            if (name.startsWith(place[0]) && name.substring(place[0].length()).matches("\\p{L}{0,2}(\\P{L}.*)?")) {
-                toward = new double[] {Double.parseDouble(place[1]), Double.parseDouble(place[2])};
-                return;
+            if (lower.startsWith(place[0]) && lower.substring(place[0].length()).matches("\\p{L}{0,2}(\\P{L}.*)?")) {
+                return new double[] {Double.parseDouble(place[1]), Double.parseDouble(place[2])};
             }
         }
+        return null;
     }
 
     private static String clean(String s, int max) {

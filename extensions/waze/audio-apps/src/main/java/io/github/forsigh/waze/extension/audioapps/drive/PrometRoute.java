@@ -57,6 +57,22 @@ final class PrometRoute {
         return Arrays.copyOf(out, n);
     }
 
+    /** The metres along the route of every pass, without the sides: for what stands beside either carriageway. */
+    static double[] alongs(double[] lat, double[] lon, double[] cum, double pLat, double pLon, double maxM) {
+        double[] passes = passes(lat, lon, cum, pLat, pLon, maxM);
+        double[] out = new double[passes.length / 2];
+        for (int i = 0; i < out.length; i++) out[i] = passes[2 * i];
+        return out;
+    }
+
+    /** Metres from the car to the next of {@code alongs}, or -1 when the place is behind (or not on the route). */
+    static double ahead(double[] alongs, double carAlong) {
+        for (double a : alongs) {
+            if (a > carAlong + 30) return a - carAlong;
+        }
+        return -1;
+    }
+
     /** The index in {@code passes} of the next one, or -1 when the event is behind (or not on the route). */
     static int next(double[] passes, double carAlong) {
         for (int i = 0; i < passes.length; i += 2) {
@@ -95,6 +111,16 @@ final class PrometRoute {
         int i = Arrays.binarySearch(cum, Math.max(0, Math.min(cum[cum.length - 1], along)));
         if (i < 0) i = Math.min(cum.length - 1, -i - 1);
         return new double[] {lat[i], lon[i], cum[i]};
+    }
+
+    /** {lat, lon} at that many metres, between the route's points; clamped to the route. */
+    static double[] point(double[] lat, double[] lon, double[] cum, double along) {
+        int i = Arrays.binarySearch(cum, along);
+        if (i < 0) i = -i - 2;
+        i = Math.max(0, Math.min(cum.length - 2, i));
+        double len = cum[i + 1] - cum[i];
+        double t = len <= 0 ? 0 : Math.max(0, Math.min(1, (along - cum[i]) / len));
+        return new double[] {lat[i] + t * (lat[i + 1] - lat[i]), lon[i] + t * (lon[i + 1] - lon[i])};
     }
 
     static double metres(double lat1, double lon1, double lat2, double lon2) {

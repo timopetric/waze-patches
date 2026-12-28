@@ -22,6 +22,7 @@ public final class CarNotice {
     private static Session session;
     private static String shownText;
     private static long shownAt;
+    private static long shownFor;
 
     private CarNotice() {
     }
@@ -35,6 +36,17 @@ public final class CarNotice {
     public static void detach() {
         session = null;
         shownText = null;
+        PrometCameraCar.clear();
+    }
+
+    /** The main car screen's session, or null. */
+    static Session session() {
+        return session;
+    }
+
+    /** True while a notice may still be on the car screen. */
+    static boolean showing() {
+        return shownText != null && SystemClock.uptimeMillis() - shownAt < shownFor;
     }
 
     /** Shows a notice for {@code durationMs} when the car screen is free; false when it could not. Main thread. */
@@ -49,8 +61,10 @@ public final class CarNotice {
             Alert.Builder b = new Alert.Builder(ALERT_ID, CarText.create(title), Math.max(4000, durationMs));
             if (subtitle != null && !subtitle.isEmpty()) b.setSubtitle(CarText.create(subtitle));
             s.getCarContext().getCarService(AppManager.class).showAlert(b.build());
+            PrometCameraCar.replaced(); // a camera offer is the least urgent of ours
             shownText = text;
             shownAt = now;
+            shownFor = Math.max(4000, durationMs);
             return true;
         } catch (Throwable t) {
             Log.w(Drive.TAG, "car notice failed", t);

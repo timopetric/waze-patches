@@ -55,9 +55,11 @@ import java.util.concurrent.ThreadFactory;
 public final class Promet {
     public static final String KEY_ON = "promet_on";
     public static final String KEY_ROADWORKS = "promet_roadworks";
-    public static final String KEY_CAMERAS = "promet_cameras";
+    /** "0" off, "1" at jams and closures ahead, "2" the next camera as well; see {@link PrometCameras}. */
+    public static final String KEY_CAMERAS = "promet_cameras_mode";
+    public static final String KEY_CAMERAS_CAR = "promet_cameras_car";
 
-    private static final String CREDIT = "Vir: Prometno-informacijski center za državne ceste";
+    static final String CREDIT = "Vir: Prometno-informacijski center za državne ceste";
     private static final float STANDING_MS = 5 / 3.6f;
     /** Without a fix for this long (a garage, no signal at home) the last speed says nothing any more. */
     private static final long SPEED_AGE_MS = 10 * 60_000;
@@ -121,7 +123,7 @@ public final class Promet {
         startNow();
     }
 
-    private static void post(Runnable task) {
+    static void post(Runnable task) {
         try {
             if (main == null) main = new Handler(Looper.getMainLooper());
             main.post(task);
@@ -192,6 +194,7 @@ public final class Promet {
             if (screen != activity) return;
             screen = null;
             close();
+            PrometCameras.leave();
             if (!Drive.running()) Hud.detach();
         }
 
@@ -228,6 +231,9 @@ public final class Promet {
                 if (!on) hide();
                 if (!NavWatch.navigating()) SAID.clear();
                 else if (inUse && on) announce(context);
+                if (context != null) {
+                    PrometCameras.tick(context, inUse && on, screen, fix, fixAt, speed, bearing, version);
+                }
                 if (dialog != null && !standing()) {
                     PrometItem item = detailed;
                     close();
@@ -245,6 +251,17 @@ public final class Promet {
     /** Waze's language, read from its screen when one is up (a per-app language counts there). */
     private static void language(Context context) {
         Tr.init(screen != null ? screen : context);
+    }
+
+    /** The road camera choice as stored; the on/off switch it replaced (0.30.82.3) counts as "at jams". */
+    public static String camerasChoice(Context context) {
+        return ForsighSettings.text(context, KEY_CAMERAS,
+                ForsighSettings.isEnabled(context, "promet_cameras", false) ? "1" : "0");
+    }
+
+    /** The camera marks come with either of the road camera choices. */
+    private static boolean camerasOn(Context context) {
+        return PrometCameras.mode(context) != PrometCameraWatch.OFF;
     }
 
     private static boolean on(Context context, String key, boolean fallback) {
@@ -333,13 +350,18 @@ public final class Promet {
         return !(speed >= STANDING_MS) || SystemClock.elapsedRealtime() - fixAt > SPEED_AGE_MS;
     }
 
+    /** Known to be standing or walking pace, from a fix of the last minute. */
+    static boolean knownStanding() {
+        return fix != null && SystemClock.elapsedRealtime() - fixAt < 60_000 && speed < STANDING_MS;
+    }
+
     // endregion
 
     // region data
 
     private static void fetch(Context context) {
         if (fix == null || !RadarApi.countryAt(fix.getLatitude(), fix.getLongitude()).contains("si")) return;
-        boolean[] wanted = {true, true, on(context, KEY_CAMERAS, false)};
+        boolean[] wanted = {true, true, camerasOn(context)};
         // roadworks only matter with their switch on
         wanted[PrometSchedule.WORKS] = on(context, KEY_ROADWORKS, false);
         final int feed = SCHEDULE.next(SystemClock.elapsedRealtime(), wanted);
@@ -398,10 +420,10 @@ public final class Promet {
     }
 
     /** What may be shown and announced now: switched on, still fresh, within its own times. */
-    private static List<PrometItem> current(Context context, int feed) {
+    static List<PrometItem> current(Context context, int feed) {
         List<PrometItem> out = new ArrayList<>();
         if (feed == PrometSchedule.WORKS && !on(context, KEY_ROADWORKS, false)) return out;
-        if (feed == PrometSchedule.CAMERAS && !on(context, KEY_CAMERAS, false)) return out;
+        if (feed == PrometSchedule.CAMERAS && !camerasOn(context)) return out;
         if (!SCHEDULE.fresh(feed, SystemClock.elapsedRealtime())) return out;
         long now = System.currentTimeMillis();
         for (PrometItem item : DATA.get(feed)) {
@@ -416,7 +438,7 @@ public final class Promet {
 
     private static void marks(Context context, boolean on) {
         // looked at again when the data or a switch changes, and twice a minute for starts and ends
-        String state = on + " " + on(context, KEY_ROADWORKS, false) + on(context, KEY_CAMERAS, false)
+        String state = on + " " + on(context, KEY_ROADWORKS, false) + camerasOn(context)
                 + version + " " + SystemClock.elapsedRealtime() / 30_000;
         if (state.equals(shownState)) return;
         shownState = state;
@@ -526,7 +548,8 @@ public final class Promet {
                 nextAhead = ahead;
             }
         }
-        if (next == null) return;
+        // the camera offer on the car screen is about this very event: not on top of it
+        if (next == null || PrometCameras.offered(next.id)) return;
         language(context);
         String title = title(next, RadarApi.distance((int) nextAhead));
         String detail = where(next);
@@ -550,6 +573,11 @@ public final class Promet {
     /** The road, the direction as promet.si gives it, and the source. */
     private static String where(PrometItem i) {
         return i.road + (i.direction == null ? "" : " · " + i.direction) + " · promet.si";
+    }
+
+    /** The driver has just been told of it another way. */
+    static void said(String id) {
+        SAID.add(id);
     }
 
     private static String title(PrometItem i, String distance) {

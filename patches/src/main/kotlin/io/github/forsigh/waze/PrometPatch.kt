@@ -22,7 +22,7 @@ val prometPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_WAZE)
     category("Map & Alerts")
 
-    dependsOn(forsighSettingsPatch, mapOverlayPatch, routeHooksPatch)
+    dependsOn(forsighSettingsPatch, mapOverlayPatch, routeHooksPatch, carTurnCardPatch)
 
     execute {
         markPresent("promet-si")

@@ -6200,8 +6200,86 @@ public final class Tr {
                 "sl", "Približno sto dodatnih oznak na zemljevidu, z opozorili tudi na tvoji poti. Le ob vklopljenih dogodkih.");
         put("Road cameras (promet.si)",
                 "sl", "Cestne kamere (promet.si)");
-        put("Camera marks on the map. Tap one while stopped to see its picture. Only with the road events on.",
-                "sl", "Kamere na zemljevidu. Ko stojiš, se s pritiskom na oznako odpre slika. Le ob vklopljenih dogodkih.");
+        put("At jams and closures ahead",
+                "sl", "Ob zastojih in zaporah pred vami");
+        put("Next camera on my route",
+                "sl", "Naslednja kamera na poti");
+        put("No camera marks and no pictures.",
+                "sl", "Brez oznak kamer in brez slik.");
+        put("A picture for ten seconds when a camera is close to a jam, accident or closure ahead. Camera marks on the map, and a list of the route's cameras before you set off. Needs the road events on.",
+                "sl", "Slika se pokaže za deset sekund, ko je kamera blizu zastoja, nesreče ali zapore pred vami. Na zemljevidu so oznake kamer, pred odhodom pa seznam kamer na poti. Le ob vklopljenih dogodkih na cesti.");
+        put("The next camera's picture stays on the phone's map while you drive, and one more at jams and closures.",
+                "sl", "Slika naslednje kamere je med vožnjo ves čas na zemljevidu telefona, ob zastojih in zaporah pa še slika od tam.");
+        put("Camera pictures on Android Auto",
+                "sl", "Slike kamer v Android Auto");
+        put("Experimental. An alert offers the picture; it shows on the turn card for a few seconds after you tap.",
+                "sl", "Poskusno. Obvestilo ponudi sliko; po dotiku se za nekaj sekund pokaže na kartici z navodili.");
+        put("In %1$s: jam, +%2$d min",
+                "sl", "Čez %1$s zastoj, +%2$d min");
+        put("In %1$s: jam",
+                "sl", "Čez %1$s zastoj");
+        put("In %1$s: accident, +%2$d min",
+                "sl", "Čez %1$s nesreča, +%2$d min");
+        put("In %1$s: accident",
+                "sl", "Čez %1$s nesreča");
+        put("In %1$s: road closed",
+                "sl", "Čez %1$s zaprta cesta");
+        put("The new route avoids a %1$d-minute jam",
+                "sl", "Nova pot se izogne %1$d-minutnemu zastoju");
+        put("The new route avoids a jam",
+                "sl", "Nova pot se izogne zastoju");
+        put("The new route avoids an accident",
+                "sl", "Nova pot se izogne nesreči");
+        put("The new route avoids a closed road",
+                "sl", "Nova pot se izogne zaprti cesti");
+        put("looking back",
+                "sl", "pogled nazaj");
+        put("Looking back",
+                "sl", "Pogled nazaj");
+        put("Camera pictures are loaded from kamere.dars.si while you drive, so it can tell roughly where you are heading.",
+                "sl", "Slike kamer se med vožnjo nalagajo s kamere.dars.si, ta strežnik zato lahko ugotovi približno, kam greste.");
+        put("in the queue",
+                "sl", "v koloni");
+        put("at the jam",
+                "sl", "pri zastoju");
+        put("%1$s before the jam",
+                "sl", "%1$s pred zastojem");
+        put("%1$s after the jam",
+                "sl", "%1$s za zastojem");
+        put("at the accident",
+                "sl", "pri nesreči");
+        put("%1$s before the accident",
+                "sl", "%1$s pred nesrečo");
+        put("%1$s after the accident",
+                "sl", "%1$s za nesrečo");
+        put("at the closure",
+                "sl", "pri zapori");
+        put("%1$s before the closure",
+                "sl", "%1$s pred zaporo");
+        put("%1$s after the closure",
+                "sl", "%1$s za zaporo");
+        put("%1$s, in %2$s",
+                "sl", "%1$s, čez %2$s");
+        put("picture %1$d min old",
+                "sl", "slika pred %1$d min");
+        put("picture at %1$s",
+                "sl", "slika ob %1$s");
+        put("Camera: %1$s",
+                "sl", "Kamera: %1$s");
+        put("Show camera",
+                "sl", "Pokaži kamero");
+        put("Tap to close.",
+                "sl", "Dotaknite se, da zaprete.");
+        put("Cameras on this route (%1$d)",
+                "sl", "Kamere na poti (%1$d)");
+        put("Cameras on this route",
+                "sl", "Kamere na poti");
+        put("All, in driving order",
+                "sl", "Vse po vrsti");
+        put("At jams and closures",
+                "sl", "Ob zastojih in zaporah");
+        put("No fresh picture",
+                "sl", "Ni sveže slike");
         put("Closed",
                 "sl", "Zapora");
         put("Accident",
