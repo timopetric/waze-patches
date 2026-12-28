@@ -19,9 +19,9 @@ import io.github.forsigh.waze.WazeConstants.COMPATIBILITY_WAZE
  * default-on row.
  *
  * THE NUMBER: a fixed target above every build we support, advanced in steps - not "current + 1". That way
- * the bump is idempotent across selections, and a re-patch that no longer edits the extracted resources
- * also lands higher than the previously patched build, so Waze re-extracts and the stock resources come
- * back: an edit can be undone. The build's own number is never lowered.
+ * the bump is idempotent across selections. The build's own number is never lowered. It does not help a
+ * second patch of the same Waze: that gets the same number as the first, so Waze does not re-extract
+ * (the Theme patch therefore writes its skins at every start).
  *
  * COMPOSITION WITH THE PLAY-LOCK: when `Disable Play Store updates` is selected, its `finalize` block
  * writes the versionCode last (after this patch's execute), so the lock always wins regardless of

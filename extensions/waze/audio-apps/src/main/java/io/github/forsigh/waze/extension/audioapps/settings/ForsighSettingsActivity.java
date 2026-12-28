@@ -1557,7 +1557,7 @@ public final class ForsighSettingsActivity extends Activity {
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
         column.addView(text(title, 17, textColor(), false));
-        String chosen = ForsighSettings.text(this, key, MapThemeHook.STOCK);
+        String chosen = MapThemeHook.current(this, key);
         String label = MapThemeHook.STOCK.equals(chosen) ? Tr.t(MapThemeHook.STOCK) : chosen;
         TextView sub = text(label, 13, mutedColor(), false);
         sub.setPadding(0, dp(3), 0, 0);

@@ -4,6 +4,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.stringOption
@@ -33,8 +34,10 @@ import io.github.forsigh.waze.WazeConstants.COMPATIBILITY_WAZE
  * stops the patch with a message - a themed row with nothing picked is almost certainly a
  * mistake.
  *
- * The picks are applied as palette substitutions that run at RUNTIME, installed at the two
- * points where Waze's own code streams skin bytes:
+ * The picks are applied at RUNTIME. What counts is the third hook: at every start, once Waze has
+ * unpacked its resources (or found it need not) and before its map engine reads them, the skins in
+ * the data directory are written again from the APK's own files plus the current themes. The first
+ * two sit where Waze's own code streams skin bytes:
  *
  *  1. the extractor that unpacks the bundled `assets/res/skins` into the app's data directory
  *     on first run (`com/waze/resources/h.h` - it copies every zip entry through a 1 MiB
@@ -116,8 +119,8 @@ val themePatch = bytecodePatch(
 ) {
     compatibleWith(COMPATIBILITY_WAZE)
     category("UI Customization")
-    // The hooks rewrite skins on the way to the renderer, and Waze still re-extracts its bundled
-    // resources only when the app's versionCode rises - the refresh keeps a re-patch re-extracting.
+    // Kept although the start-up hook does not need it: installed builds carry the raised
+    // versionCode, and Android refuses to install a lower one over them.
     dependsOn(skinRefreshPatch)
     // Only needed for the "In-app" choice, but the row is shared: the settings extension is what
     // carries the runtime hook and the store the panel writes.
@@ -149,9 +152,8 @@ val themePatch = bytecodePatch(
         val runtime = day == RUNTIME_CHOICE || night == RUNTIME_CHOICE
         // The bytecode hook is installed for every build: the panel is the primary picker now, and a
         // build that baked a theme only needs that theme as the fallback when the panel is untouched.
-        val dayBaked = if (day == RUNTIME_CHOICE) "Stock" else day
-        val nightBaked = if (night == RUNTIME_CHOICE) "Stock" else night
-        val hookDefaults = "$dayBaked|$nightBaked"
+        // "In-app" is passed on as it is: the hook reads it as Stock with the pick left to the panel.
+        val hookDefaults = "$day|$night"
         if (runtime) {
             val other = if (day == RUNTIME_CHOICE) night else day
             if (other != "Stock" && other != RUNTIME_CHOICE) {
@@ -350,5 +352,26 @@ val themePatch = bytecodePatch(
         patchLog(
             "themePatch: resource-extractor hook installed - night $nightLabel, day $dayLabel",
         )
+
+        // ---- seam 3: the end of the extractor's entry point ----
+        // Waze awaits this method before it starts the map engine, whether or not it unpacked
+        // anything, so the hook writes the current themes on every launch. Without it a theme baked
+        // into a re-patch of the same Waze never shows: the versionCode is the same, so nothing is
+        // unpacked and seam 2 never runs.
+        val prepare = hClass.methods.singleOrNull { method ->
+            method.returnType == "V" && method.parameterTypes.isEmpty() &&
+                method.implementation?.instructions.orEmpty().any { instruction ->
+                    invokeTarget(instruction) == "Resources extraction unnecessary"
+                }
+        } ?: throw PatchException("themePatch: the extractor's entry point was not found - refusing to guess")
+        val end = prepare.instructions.withIndex().singleOrNull { it.value.opcode == Opcode.RETURN_VOID }?.index
+            ?: throw PatchException("themePatch: the extractor's entry point no longer has one exit")
+        // Every path jumps to the return, so the hook takes its place instead of going in front of it.
+        prepare.replaceInstruction(end, "const-string v0, \"$hookDefaults\"")
+        prepare.addInstructions(
+            end + 1,
+            "invoke-static {v0}, $THEME_HOOK->onSkinsReady(Ljava/lang/String;)V\nreturn-void",
+        )
+        patchLog("themePatch: start-up hook installed in ${prepare.definingClass}->${prepare.name}")
     }
 }

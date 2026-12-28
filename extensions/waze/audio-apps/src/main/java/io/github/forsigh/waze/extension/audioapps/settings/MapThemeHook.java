@@ -13,20 +13,20 @@ import java.util.zip.ZipEntry;
 /**
  * Rewrites Waze's skin palettes at runtime from the theme picked in Forsigh Patches.
  *
- * <p>The build-time Theme row bakes one palette into the APK. This hook is the other half: the
- * patch installs the same two seams (the {@code loadSkinJNI} bridge and the resource extractor's
- * copy loop) but calls here instead, and this class decides which palette to substitute by reading
- * {@code map_day} / {@code map_night} from the settings store. Skins are read while Waze starts, so
- * a change needs the restart the panel already offers.
+ * <p>The build-time Theme row sets the theme a slot starts with; {@code map_day} / {@code map_night}
+ * in the settings store hold what was picked since. {@link #onSkinsReady} writes the skins at every
+ * start from the originals in the APK, so a change needs the restart the panel already offers. The
+ * {@code loadSkinJNI} bridge and the extractor's copy loop call here too, for skins read or unpacked
+ * at any other time.
  *
  * <p>Every substitution matches only stock values, so it is idempotent: an already-themed buffer
  * passes through untouched, and a future Waze build that renames a stock value simply degrades that
  * key to stock instead of crashing.
  *
  * <p>The two Google Maps themes are not palette substitutions: they keep Waze's skin text as shipped
- * and append one marked block of nil-guarded {@code Colors.Group.key} overrides, which is cut off
- * again before any other theme (or Stock) is applied. Their colours come from
- * aaayd/waze-patches (GPLv3, see CREDITS.md), except the road ladder and the night route.
+ * and append one marked block of nil-guarded {@code Colors.Group.key} overrides and road widths,
+ * which is cut off again before any other theme (or Stock) is applied. The idea of a Google Maps
+ * skin and a few of its colours come from aaayd/waze-patches (GPLv3, see CREDITS.md).
  */
 public final class MapThemeHook {
 
@@ -99,9 +99,8 @@ public final class MapThemeHook {
     private static final String FILL = "light_fill medium_fill strong_fill";
     private static final String STROKE = "light_stroke medium_stroke strong_stroke";
     private static final String LABEL = "light_label medium_label strong_label";
-    private static final String BIG_ROADS = "Freeways";
-    // "Highways" is Waze's name for main town streets: drawn thinner than Primary and Secondary.
-    private static final String MID_ROADS = "Primary Secondary Highways";
+    // "Highways" is Waze's name for main town streets.
+    private static final String MID_ROADS = "Secondary Highways Ramps Exit";
     private static final String SMALL_ROADS = "Street Alleys Parking Pedestrian Private Trails4X4";
     private static final String PATHS = "Trails Walkway";
     private static final String WATER = "Rivers Lakes Sea";
@@ -112,58 +111,115 @@ public final class MapThemeHook {
     /**
      * {groups, keys, day colour, night colour}. A key one mode's skin lacks is skipped by its guard.
      *
-     * <p>Not listed, so they stay Waze's: traffic, closure and event colours, and the green, blue and
-     * orange of alternative routes ({@code Alt...}), which tell the routes apart; Google Maps traffic
-     * draws free-flowing roads with that green.
-     *
-     * <p>Changed from the source, all for driving:
-     * <ul>
-     *   <li>Roads step up from small streets to main roads to motorways in both modes. The source
-     *       draws main roads by day paler than small streets, and at night every road the same.
-     *   <li>The night route is a lighter blue: the day blue all but vanishes on night streets (1.1:1).
-     *   <li>At night the driven part of the route, and routes not picked, are dimmer than the route.
-     * </ul>
+     * <p>Measured on Google Maps pictures from 2026: by day its navigation view (slate roads on
+     * off-white, indigo route), at night navigation on the phone and on Android Auto (navy land, teal
+     * parks, cyan route). Where Google has no counterpart, or its colour could not be read while
+     * driving, the value is our own: the steps between road classes, label edges, alternative routes
+     * at night, and the night greens, which are dimmed so that the route stands out.
      */
     private static final String[][] GOOGLE = {
-        {"General", "map_background missing", "F6F5F5", "1C2A40"},
-        {"General", "labels_bgcolor", "FFFFFF", "191D23"},
-        {"General", "map_one_way_color", "44566D", "C4CCD7"},
-        {"General", "map_points_color", "B8C9FE", "B8C9FE"},
-        {"General", "map_selection_color", "450EFB", "450EFB"},
-        {"Defaults", "fill", "CFD9E3", "3E5A77"},
-        {"Defaults", "strokes", "BDC8D0", "191D23"},
-        {"Defaults", "labels", "44566D", "C4CCD7"},
-        {"Defaults", "labels_bgcolor", "FFFFFF", "191D23"},
-        {BIG_ROADS, FILL, "8BA5C1", "86A9CD"},
-        {MID_ROADS + " Ramps Exit", FILL, "B4C3D3", "54769A"},
-        {SMALL_ROADS + " Railroads", FILL, "CFD9E3", "3E5A77"},
-        {BIG_ROADS + " " + MID_ROADS + " Ramps Exit " + SMALL_ROADS + " Railroads", STROKE, "BDC8D0", "191D23"},
-        {BIG_ROADS + " " + MID_ROADS + " " + SMALL_ROADS + " " + PATHS, LABEL, "44566D", "C4CCD7"},
-        {PATHS, FILL + " " + STROKE, "90D7BA", "196356"},
+        {"General", "map_background", "F6F7F2", "1F3D59"},
+        {"General", "labels_bgcolor", "FFFFFF", "0B1F31"},
+        {"General", "map_selection_color", "4E22FB", "1CDCF4"},
+        {"Defaults", "fill", "AFB8C9", "3B5B7C"},
+        {"Defaults", "strokes", "99A6B9", "0B1F31"},
+        {"Defaults", "labels", "4D5D6F", "E3EBEF"},
+        {"Defaults", "labels_bgcolor", "FFFFFF", "0B1F31"},
+        // Near, then far.
+        {"Freeways", "strong_fill", "8A97AC", "8D9FB6"},
+        {"Freeways", "medium_fill light_fill", "9BB0CB", "B0C1D1"},
+        {"Primary", FILL, "99A6B9", "637599"},
+        {MID_ROADS, FILL, "A4B0C0", "55698A"},
+        {SMALL_ROADS, "strong_fill", "AFB8C9", "3B5B7C"},
+        {SMALL_ROADS, "medium_fill light_fill", "BCC5D3", "34526F"},
+        {"Freeways Primary " + MID_ROADS + " " + SMALL_ROADS, STROKE, "99A6B9", "0B1F31"},
+        {"Freeways Primary Secondary Highways " + SMALL_ROADS + " " + PATHS, LABEL, "4D5D6F", "E3EBEF"},
+        {"Railroads", FILL + " " + STROKE, "B9C3CE", "4A6178"},
+        {PATHS, FILL + " " + STROKE, "90D7BA", "2A6B6A"},
         {"Ferry", STROKE + " " + LABEL, "0A8699", "8AB4F8"},
-        {"Cities Stations ParkingLots", "light_fill strong_fill", "F6F5F5", "1C2A40"},
-        {"Cities", LABEL, "354557", "C4CCD7"},
-        {"Stations", "strong_label", "44566D", "C4CCD7"},
-        {"ParkingLotsPins", "light_fill strong_fill", "CFD9E3", "3E5A77"},
-        {"Parks", "light_fill strong_fill", "C3F1D5", "144A57"},
-        {"Parks", "strong_label", "19865F", "82B891"},
-        {WATER, "strong_fill", "90DAEE", "00102E"},
-        {WATER, "strong_label", "0A8699", "8AB4F8"},
-        {"AdPinBusinessName", "labels_color", "44566D", "C4CCD7"},
-        {"AdPinBusinessName", "labels_outline_color", "FFFFFF", "191D23"},
-        {ROUTE, "fill", "450EFB", "4C9AFF"},
-        {ROUTE, "stroke", "23038E", "0A1F5C"},
-        {"Navigation", "labelBg", "23038E", "23038E"},
+        {"Cities", "light_fill strong_fill", "F8F7F7", "1F3D59"},
+        {"Cities", LABEL, "303034", "F8FFFF"},
+        {"Stations ParkingLots", "light_fill strong_fill", "E8E9ED", "27405F"},
+        {"Stations", "strong_label", "5D7087", "A9B5C3"},
+        {"ParkingLotsPins", "light_fill strong_fill", "CBD9E6", "3B5B7C"},
+        {"Parks", "light_fill strong_fill", "C7F3C2", "014D67"},
+        {"Parks", "strong_label", "0F6B49", "9CC0B2"},
+        {WATER, "strong_fill", "90DAEE", "00173B"},
+        {WATER, "strong_label", "0A7285", "8AB4F8"},
+        {"AdPinBusinessName", "labels_color", "5D7087", "A9B5C3"},
+        {"AdPinBusinessName", "labels_outline_color", "FFFFFF", "0B1F31"},
+        {ROUTE, "fill", "4E22FB", "1CDCF4"},
+        {ROUTE, "stroke", "2B3074", "00657D"},
+        {"Navigation", "labelBg", "3826F4", "00657D"},
         {"Navigation", "label", "FFFFFF", "FFFFFF"},
-        {OTHER_ROUTES, "fill", "B8C9FE", "7C88CC"},
-        {OTHER_ROUTES, "stroke", "3130F7", "3130F7"},
-        {DRIVEN, "fill", "B8C9FE", "2F66AD"},
-        {DRIVEN, "stroke", "3130F7", "0A1F5C"},
-        {"RouteDetour", "label", "354557", "C4CCD7"},
-        {"RouteDetour", "labelBg", "FFFFFF", "191D23"},
+        {OTHER_ROUTES, "fill", "B7C7FB", "6E8FC7"},
+        {OTHER_ROUTES, "stroke", "3837F5", "0B2A52"},
+        {"RouteDetour", "label", "303034", "F8FFFF"},
+        {"RouteDetour", "labelBg", "C7D9FF", "0B1F31"},
+        {DRIVEN, "fill", "CCCBD0", "4A7C8C"},
+        {DRIVEN, "stroke", "BFC0C3", "123A4A"},
         {"StopPoint", "fill stroke labelBg", "EA4335", "EA4335"},
         {"StopPoint", "label", "FFFFFF", "FFFFFF"},
+        // Drawn only as the free-flowing roads of the Google Maps traffic patch.
+        {"AltGreenSelected", "fill", "16E098", "0F9A69"},
+        {"AltGreenSelected", "stroke", "049C65", "053F31"},
     };
+
+    /**
+     * {key, day colours, night colours} of the traffic lists in {@code Colors.General}: light,
+     * moderate, heavy, standstill, unused, closed road. The closed road stays Waze's by day; at night
+     * Waze's dark red cannot be told from a side street.
+     */
+    private static final String[][] GOOGLE_TRAFFIC = {
+        {"traffic_nav_route_colors", "FFCF43 FD9F2E F24E42 D52E28 D52E28", "FFB13D FD9F2E FF6A5C F24E42 F24E42 FFB4AB"},
+        {"traffic_nav_arrow_colors", "CCA636 CA7F25 C23E35 AA2520 AA2520", "CC8E31 CA7F25 CC554A C23E35 C23E35"},
+        {"traffic_route_colors", "FFCF43 FD9F2E F24E42 D52E28 D52E28", "BF852E BE7722 BF5045 B63A32 B63A32 FFB4AB"},
+        {"traffic_arrow_colors", "CCA636 CA7F25 C23E35 AA2520 AA2520", "996A25 985F1C 994037 912F28 912F28"},
+        {"traffic_unselected_route_colors", "E8CD96 F7DBB6 EE9695 EE9695 EE9695", "8B7B5A 94836D 8F5A59 8F5A59 8F5A59 FFB4AB"},
+    };
+
+    /**
+     * {map categories, edge width, zoom and width pairs}: wide flat roads with side streets close to
+     * the main roads, a route with a thin edge, and, close in, Google traffic narrower than its road.
+     * The zoom is Waze's: 6 is closest. Widths between two zooms are read off the line between them.
+     */
+    private static final String[][] GOOGLE_WIDTHS = {
+        {"Freeways", "0", "6,22, 20,11, 30,8, 60,6.5, 80,5, 300,3.5, 4000,2.6, 9000,3"},
+        {"Primary", "0", "6,20, 20,10, 30,7, 60,5, 150,3.2, 600,2.3, 5000,1.8, 9000,1"},
+        {"Secondary", "0", "6,18, 20,9, 30,6, 60,4, 150,2.6, 300,2, 5000,1"},
+        {"Highways", "0", "6,18, 20,8.5, 30,5.5, 60,3.5, 150,2, 320,1"},
+        {"Ramps", "0", "6,14, 20,7, 40,4.5, 90,2.5, 240,1.5"},
+        {"Streets", "0", "6,16, 20,7, 40,3.5, 60,2.2, 80,1.2"},
+        {"Private,Parking,Alleys", "0", "6,9, 20,3.5, 55,1.2"},
+        {"Navigation,Route Detour,Route Snail,Via Snail,Stop Point", "1.5", "6,16, 20,11.5, 100,8.5, 9000,6.5"},
+        {"Route Preview Selected", "1.5", "6,9, 9000,7"},
+        {"Route Preview Unselected", "1.5", "6,7, 9000,5.5"},
+        {"Alt Green Selected", "1", "6,6.5, 9000,5.5"},
+    };
+
+    /**
+     * Sets the widths once the structure file has filled its tables. It only changes numbers that are
+     * there, and {@link #STRUCTURE_LINE} runs it guarded, so a structure it does not fit stays Waze's.
+     */
+    private static final String WIDTH_FUNCTION =
+            "local function width(names, edge, line)\n"
+            + "  for name in names:gmatch('[^,]+') do\n"
+            + "    for _, z in pairs(_categories[name] or {}) do\n"
+            + "      if type(z) == 'table' and z._type == 'zoom' then\n"
+            + "        local at, w = math.max(line[1], z._zoomValue), line[#line]\n"
+            + "        for i = 1, #line - 3, 2 do\n"
+            + "          if at >= line[i] and at <= line[i + 2] then\n"
+            + "            w = line[i + 1] + (line[i + 3] - line[i + 1]) * (at - line[i]) / (line[i + 2] - line[i])\n"
+            + "          end\n"
+            + "        end\n"
+            + "        z.thickness, z.border_width = w, edge\n"
+            + "      end\n"
+            + "    end\n"
+            + "  end\n"
+            + "end\n";
+
+    /** Appended to the structure file, which loads after the skin that defines the function. */
+    private static final String STRUCTURE_LINE = "\nif forsighWidths then pcall(forsighWidths) forsighWidths = nil end\n";
 
     static {
         Map<String, Map<String, String>> map = null;
@@ -192,8 +248,8 @@ public final class MapThemeHook {
             put(map, "Mint", new String[]{"map_background", "EFF6F0", "freeways", "3E9A63", "primary", "5FB381", "secondary", "93CDA9", "highways", "93CDA9", "street", "93CDA9"});
             put(map, "Coastal", new String[]{"map_background", "ECF3FA", "freeways", "3E7BC9", "primary", "6494D4", "secondary", "9DBEE6", "highways", "9DBEE6", "street", "9DBEE6"});
             // Canvas only, for isDarkCanvas: the colours are the GOOGLE table's.
-            put(map, GOOGLE_DAY, new String[]{"map_background", "F6F5F5"});
-            put(map, GOOGLE_NIGHT, new String[]{"map_background", "1C2A40"});
+            put(map, GOOGLE_DAY, new String[]{"map_background", "F6F7F2"});
+            put(map, GOOGLE_NIGHT, new String[]{"map_background", "1F3D59"});
     }
 
     /** The label family, day canvas -> night labels. */
@@ -231,122 +287,92 @@ public final class MapThemeHook {
     private MapThemeHook() {
     }
 
+    /** The theme a slot shows: the pick in the panel, else the one this build was patched with. */
+    public static String current(Context context, String slot) {
+        String baked = ForsighSettings.text(context, slot + BAKED, STOCK);
+        return known(ForsighSettings.text(context, slot, baked), known(baked, STOCK));
+    }
+
+    /** A saved name, or the fallback when this version no longer has that theme. */
+    private static String known(String theme, String fallback) {
+        return STOCK.equals(theme) || THEMES.containsKey(theme) ? theme : fallback;
+    }
+
+    /** Not a theme: marks the structure file that has to run a Google theme's widths. */
+    private static final String WIDTHS = "widths";
+
+    /** Suffix of the setting that remembers the patch option a slot last started with. */
+    private static final String BAKED = "_baked";
+
+    /** The patch option that leaves the choice to the panel. */
+    private static final String IN_APP = "In-app";
+
     /**
-     * Rewrites the skins Waze has already extracted, before the map reads them.
-     *
-     * <p>Native code loads the extracted files directly - the {@code loadSkinJNI} bridge only sees
-     * other resources - so the only lever at runtime is the file itself. A pristine copy is kept the
-     * first time this runs; every launch then regenerates the file from that copy with the theme the
-     * panel currently holds, which makes switching back to Stock work as well as switching themes.
+     * Start-up seam: Waze has just unpacked its skins, or found it need not, and waits for this to
+     * return before its map engine starts. The one moment the files are complete and nobody reads
+     * them, so every launch writes the current themes here. Waze unpacks again only when the
+     * versionCode rises, which patching the same Waze again does not do.
      */
-    public static synchronized void prepare(Context context) {
+    public static void onSkinsReady(String defaults) {
         try {
-            if (!context.getPackageManager()
-                    .getApplicationInfo(context.getPackageName(), android.content.pm.PackageManager.GET_META_DATA)
-                    .metaData.getBoolean("io.github.forsigh.feature.map_theme")) {
+            Context context = ForsighSettings.appContext();
+            if (context == null) {
                 return;
             }
-        } catch (Throwable ignored) {
+            int bar = defaults.indexOf('|');
+            adopt(context, KEY_DAY, defaults.substring(0, bar));
+            adopt(context, KEY_NIGHT, defaults.substring(bar + 1));
+            prepare(context);
+        } catch (Throwable t) {
+            android.util.Log.w("MapThemeHook", "themes not applied", t);
+        }
+    }
+
+    /**
+     * The newest choice wins: patching with another theme drops the older pick in the panel, and
+     * patching again with the same options (an update) keeps it.
+     */
+    private static void adopt(Context context, String slot, String baked) {
+        String seen = ForsighSettings.text(context, slot + BAKED, "");
+        if (seen.equals(baked)) {
             return;
         }
-        try {
-            File dataDir = context.getFilesDir() == null ? null : context.getFilesDir().getParentFile();
-            if (dataDir == null) {
-                return;
-            }
-            File skins = new File(new File(new File(dataDir, "waze"), "skins"), "default");
-            File baseDir = context.getNoBackupFilesDir();
-            if (baseDir == null) baseDir = context.getFilesDir();
-            File pristineDir = new File(baseDir, "forsigh_skins");
-            if (!pristineDir.exists() && !pristineDir.mkdirs()) {
-                return;
-            }
-            String day = ForsighSettings.text(context, KEY_DAY, STOCK);
-            String night = ForsighSettings.text(context, KEY_NIGHT, STOCK);
-            boolean darkDay = !STOCK.equals(day) && THEMES.containsKey(day) && isDarkCanvas(day);
-            boolean lightNight = !STOCK.equals(night) && THEMES.containsKey(night) && !isDarkCanvas(night);
-            // Waze ships a second skin set under "experiment" and switches the map to it for an A/B
-            // bucket; a device in that bucket reads experiment/, so a theme written only into the
-            // top-level files never reaches the renderer there. Paint every set that exists.
-            String[] sets = {"", "experiment"};
-            for (String set : sets) {
-                File dir = set.isEmpty() ? skins : new File(skins, set);
-                if (!dir.isDirectory()) {
-                    continue;
-                }
-                File pristine = new File(pristineDir, set.isEmpty() ? "" : set);
-                rewrite(pristine, dir, "skin_values.day.lua", day, false);
-                rewrite(pristine, dir, "skin_values.editor.day.lua", day, false);
-                rewrite(pristine, dir, "skin_values.night.lua", night, true);
-                rewrite(pristine, dir, "skin_values.editor.night.lua", night, true);
-            }
-            if (darkDay || lightNight) {
-                android.util.Log.i("MapThemeHook", "skins prepared: day=" + day + " night=" + night);
-            }
-        } catch (Throwable t) {
-            android.util.Log.w("MapThemeHook", "skins left untouched", t);
+        if (!seen.isEmpty() && !IN_APP.equals(baked)) {
+            ForsighSettings.setText(context, slot, null);
+        }
+        ForsighSettings.setText(context, slot + BAKED, baked);
+    }
+
+    /** Writes every skin file Waze unpacked from the original in the APK plus the current theme. */
+    private static void prepare(Context context) {
+        File skins = new File(context.getFilesDir().getParentFile(), "waze/skins/default");
+        String day = current(context, KEY_DAY);
+        String night = current(context, KEY_NIGHT);
+        // Waze ships a second skin set under "experiment" and switches the map to it for an A/B
+        // bucket; a device in that bucket reads experiment/, so a theme written only into the
+        // top-level files never reaches the renderer there. Paint every set that exists.
+        for (String set : new String[]{"", "experiment/"}) {
+            rewrite(context, skins, set + "skin_values.day.lua", day, false);
+            rewrite(context, skins, set + "skin_values.editor.day.lua", day, false);
+            rewrite(context, skins, set + "skin_values.night.lua", night, true);
+            rewrite(context, skins, set + "skin_values.editor.night.lua", night, true);
+            rewrite(context, skins, set + "skin_structure.main.lua", isGoogle(day) || isGoogle(night) ? WIDTHS : STOCK, false);
+        }
+        // Older versions kept a copy of the skins here.
+        File old = new File(context.getNoBackupFilesDir(), "forsigh_skins");
+        if (old.isDirectory()) {
+            delete(old);
         }
     }
 
-    /**
-     * Replaces every palette a theme can paint with the value Waze ships for that key, so a file that
-     * was captured while themed still yields a true stock skin.
-     */
-    private static String toStock(String text, String fileName) {
-        text = strip(text);
-        java.util.Map<String, String> stock;
-        if (fileName.endsWith("editor.day.lua")) {
-            stock = STOCK_DAY_EDITOR;
-        } else if (fileName.endsWith("editor.night.lua")) {
-            stock = STOCK_NIGHT_EDITOR;
-        } else if (fileName.endsWith("day.lua")) {
-            stock = STOCK_DAY;
-        } else {
-            stock = STOCK_NIGHT;
-        }
-        // One pass over the file: a replace per theme colour meant ~300 full scans per file, which ran
-        // past the 5 s input timeout when the picker called this on the main thread.
-        java.util.regex.Matcher m = PALETTE_LINE.matcher(text);
-        StringBuilder out = null;
-        int last = 0;
-        while (m.find()) {
-            String key = m.group(1);
-            String hex = m.group(2);
-            String shipped = stock.get(key);
-            java.util.Set<String> painted = THEME_COLOURS.get(key);
-            if (shipped == null || painted == null || !painted.contains(hex)) {
-                continue;
-            }
-            if (out == null) {
-                out = new StringBuilder(text.length());
-            }
-            out.append(text, last, m.start(2)).append(shipped);
-            last = m.end(2);
-        }
-        if (out == null) {
-            return text;
-        }
-        return out.append(text, last, text.length()).toString();
-    }
-
-    private static final java.util.regex.Pattern PALETTE_LINE = java.util.regex.Pattern.compile(
-            "(map_background|freeways|primary|secondary|highways|street) = rgb\\(0x([0-9A-Fa-f]{6})\\)");
-
-    /** Every colour any theme paints, per key, as written in the catalogue and in lower case. */
-    private static final Map<String, java.util.Set<String>> THEME_COLOURS = new HashMap<>();
-
-    static {
-        for (Map<String, String> wanted : THEMES.values()) {
-            for (Map.Entry<String, String> entry : wanted.entrySet()) {
-                java.util.Set<String> set = THEME_COLOURS.get(entry.getKey());
-                if (set == null) {
-                    set = new java.util.HashSet<>();
-                    THEME_COLOURS.put(entry.getKey(), set);
-                }
-                set.add(entry.getValue());
-                set.add(entry.getValue().toLowerCase(java.util.Locale.ROOT));
+    private static void delete(File file) {
+        File[] children = file.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                delete(child);
             }
         }
+        file.delete();
     }
 
     private static boolean isGoogle(String theme) {
@@ -385,40 +411,33 @@ public final class MapThemeHook {
                 }
             }
         }
-        return out.toString();
+        for (String[] row : GOOGLE_TRAFFIC) {
+            String[] colours = row[column - 1].split(" ");
+            out.append("if Colors.General and Colors.General.").append(row[0]).append(" then local t = Colors.General.")
+                    .append(row[0]);
+            for (int i = 0; i < colours.length; i++) {
+                out.append(" t[").append(i + 1).append("] = rgb(0x").append(colours[i]).append(")");
+            }
+            out.append(" end\n");
+        }
+        out.append(WIDTH_FUNCTION).append("function forsighWidths()\n");
+        for (String[] row : GOOGLE_WIDTHS) {
+            out.append("  width('").append(row[0]).append("', ").append(row[1]).append(", {").append(row[2]).append("})\n");
+        }
+        return out.append("  _general.label_shields_max_count = 12\nend\n").toString();
     }
 
-    private static void rewrite(File pristineDir, File skinsDir, String name, String theme, boolean night) {
+    private static void rewrite(Context context, File skins, String name, String theme, boolean night) {
+        File live = new File(skins, name);
+        if (!live.isFile()) {
+            return;
+        }
         try {
-            File live = new File(skinsDir, name);
-            if (!live.isFile()) {
-                return;
-            }
-            if (!pristineDir.isDirectory() && !pristineDir.mkdirs()) {
-                return;
-            }
-            File pristine = new File(pristineDir, name);
-            if (!pristine.isFile()) {
-                copy(live, pristine);
-            }
-            String original = read(pristine);
-            if (original == null) {
-                return;
-            }
-            // A "pristine" copy taken while an older build had already painted the skin would keep that
-            // palette forever, so Stock could never come back and the panel would claim Stock while the
-            // map stayed themed. Normalise every known theme colour back to the stock value on read.
-            String stock = toStock(original, name);
-            if (!stock.equals(original)) {
-                write(pristine, stock);
-                original = stock;
-            }
-            String text = original;
-            if (theme != null && THEMES.containsKey(theme)) {
-                text = paint(text, theme, night, name);
-            }
-            String current = read(live);
-            if (!text.equals(current)) {
+            String original = read(context.getAssets().open("res/skins/default/" + name));
+            String text = STOCK.equals(theme) ? original
+                    : WIDTHS.equals(theme) ? original + STRUCTURE_LINE
+                    : paint(original, theme, night, name);
+            if (!text.equals(read(new java.io.FileInputStream(live)))) {
                 write(live, text);
             }
         } catch (Throwable t) {
@@ -426,74 +445,42 @@ public final class MapThemeHook {
         }
     }
 
-    private static String read(File file) {
+    private static String read(java.io.InputStream in) throws java.io.IOException {
         try {
-            byte[] bytes = new byte[(int) file.length()];
-            java.io.FileInputStream in = new java.io.FileInputStream(file);
-            try {
-                int read = 0;
-                while (read < bytes.length) {
-                    int step = in.read(bytes, read, bytes.length - read);
-                    if (step < 0) {
-                        break;
-                    }
-                    read += step;
-                }
-            } finally {
-                in.close();
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] chunk = new byte[16384];
+            for (int n = in.read(chunk); n > 0; n = in.read(chunk)) {
+                out.write(chunk, 0, n);
             }
-            return new String(bytes, "UTF-8");
-        } catch (Throwable ignored) {
-            return null;
+            return out.toString("UTF-8");
+        } finally {
+            in.close();
         }
     }
 
-    /** One writer at a time: the picker writes on a background thread while Waze may still read. */
-    private static final Object WRITE_LOCK = new Object();
-
-    private static void write(File file, String text) {
-        // Temp file + rename, never truncate the live skin in place: Waze reads these files while it
-        // draws, and a reader that opens the file mid-write would see a partial palette (blank map).
-        synchronized (WRITE_LOCK) {
-            File tmp = new File(file.getParentFile(), file.getName() + ".forsigh.tmp");
-            java.io.FileOutputStream out = null;
-            try {
-                out = new java.io.FileOutputStream(tmp);
-                out.write(text.getBytes("UTF-8"));
-                out.flush();
-                out.getFD().sync();
-                out.close();
-                out = null;
-                if (!tmp.renameTo(file)) {
-                    // Some app-private mounts refuse rename over an existing file; fall back to a
-                    // direct write so the theme still lands, accepting the tiny truncation window.
-                    java.io.FileOutputStream direct = new java.io.FileOutputStream(file);
-                    try {
-                        direct.write(text.getBytes("UTF-8"));
-                    } finally {
-                        direct.close();
-                    }
-                    tmp.delete();
-                }
-            } catch (Throwable ignored) {
-            } finally {
-                if (out != null) {
-                    try {
-                        out.close();
-                    } catch (Throwable ignored) {
-                    }
-                }
-                if (tmp.exists()) {
-                    tmp.delete();
-                }
+    private static void write(File file, String text) throws java.io.IOException {
+        // Temp file + rename, never truncate the live skin in place: a start cut short halfway would
+        // leave a partial palette (blank map).
+        File tmp = new File(file.getParentFile(), file.getName() + ".forsigh.tmp");
+        try {
+            save(tmp, text);
+            if (!tmp.renameTo(file)) {
+                // Some app-private mounts refuse rename over an existing file; fall back to a
+                // direct write so the theme still lands, accepting the tiny truncation window.
+                save(file, text);
             }
+        } finally {
+            tmp.delete();
         }
     }
 
-    private static void copy(File from, File to) {
-        String text = read(from);
-        if (text != null) {
-            write(to, text);
+    private static void save(File file, String text) throws java.io.IOException {
+        java.io.FileOutputStream out = new java.io.FileOutputStream(file);
+        try {
+            out.write(text.getBytes("UTF-8"));
+            out.getFD().sync();
+        } finally {
+            out.close();
         }
     }
 
@@ -590,9 +577,9 @@ public final class MapThemeHook {
             if (!night && !day) {
                 return data;
             }
-            String theme = ForsighSettings.flagText(night ? KEY_NIGHT : KEY_DAY,
-                    night ? nightDefault : dayDefault);
-            if (theme == null || STOCK.equals(theme) || !THEMES.containsKey(theme)) {
+            String baked = night ? nightDefault : dayDefault;
+            String theme = known(ForsighSettings.flagText(night ? KEY_NIGHT : KEY_DAY, baked), baked);
+            if (STOCK.equals(theme)) {
                 return data;
             }
             // A block appended after part of a file would break the skin.
@@ -615,11 +602,12 @@ public final class MapThemeHook {
         }
         Map<String, String> wanted = THEMES.get(theme);
         List<String[]> pairs = new ArrayList<>();
-        // A Google block sets its labels itself, so no palette line or label swap is needed.
-        if (wanted != null && !isGoogle(theme)) {
+        if (wanted != null) {
             Map<String, String> driving = night ? STOCK_NIGHT : STOCK_DAY;
             Map<String, String> editor = night ? STOCK_NIGHT_EDITOR : STOCK_DAY_EDITOR;
-            for (Map.Entry<String, String> entry : wanted.entrySet()) {
+            // A Google block sets the colours itself. The label swap below still counts for it: event
+            // labels are not in the block.
+            for (Map.Entry<String, String> entry : (isGoogle(theme) ? new HashMap<String, String>() : wanted).entrySet()) {
                 String key = entry.getKey();
                 String hex = entry.getValue();
                 List<String> stocks = new ArrayList<>();

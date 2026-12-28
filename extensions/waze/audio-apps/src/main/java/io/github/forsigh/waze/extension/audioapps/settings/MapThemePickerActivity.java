@@ -67,7 +67,7 @@ public final class MapThemePickerActivity extends Activity {
         if (!MapThemeHook.KEY_NIGHT.equals(slot)) {
             slot = MapThemeHook.KEY_DAY;
         }
-        current = ForsighSettings.text(this, slot, MapThemeHook.STOCK);
+        current = MapThemeHook.current(this, slot);
 
         getWindow().setStatusBarColor(panelColor());
         getWindow().setNavigationBarColor(panelColor());
@@ -181,24 +181,8 @@ public final class MapThemePickerActivity extends Activity {
                 picked = true;
                 ForsighSettings.setText(MapThemePickerActivity.this, slot, name);
                 ForsighSettings.markPending(MapThemePickerActivity.this, slot);
-                // Write the palette now, while nothing is reading it: Waze runs its own skin unpack
-                // during start-up, so a launch-time rewrite can land in the middle of that and leave
-                // the map surface blank. Picking is the one moment the files are ours to touch.
-                // Off the main thread (eight skin files), and the panel closes only once they are written.
-                final android.content.Context app = getApplicationContext();
-                new Thread(new Runnable() {
-                    @Override
-                    public void run() {
-                        MapThemeHook.prepare(app);
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                setResult(RESULT_OK);
-                                finish();
-                            }
-                        });
-                    }
-                }, "forsigh-map-theme").start();
+                setResult(RESULT_OK);
+                finish();
             }
         });
         return row;
