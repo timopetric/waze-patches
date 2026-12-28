@@ -1,7 +1,7 @@
 ## [0.30.82.2](https://github.com/timopetric/waze-patches/releases/tag/v0.30.82.2) (2026-12-28)
 
 - **Waze: the map theme you chose last is the one you see.** A theme chosen while patching now also shows when you install over an already patched Waze, and Forsigh Patches > Customization shows the theme that is really in use. Before, Waze kept its old map files and an older choice could win.
-- **Waze: Google Maps themes look more like Google Maps.** New colours measured on current Google Maps pictures: navy land, teal parks and grey-blue roads at night, light land and slate roads by day. Roads and the route are wider up close, and traffic has its own colours to match.
+- **Waze: Google Maps themes look more like Google Maps.** New colours measured on current Google Maps pictures: navy land, teal parks and slate-blue roads at night, light land and slate roads by day. Roads and the route are wider up close, and traffic has its own colours to match.
 - **Waze: a clearer turn arrow.** The white arrow on the route at the next turn is now about as wide as the route, with a softer dark edge. It is Waze's own arrow with new sizes, so nothing extra runs while you drive. Google Maps themes only.
 - **Waze: not tested yet.** Tested on an emulator with real maps, but not while navigating and not on Android Auto. The turn arrow has only been checked in the style files, because it shows only on an active route.
 
