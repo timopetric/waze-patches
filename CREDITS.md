@@ -74,3 +74,6 @@ authors' credits live here and in the per-file headers. Thank you to all of them
 - Used by: **Google Maps traffic** (Waze 5.30.0.0 experimental target)
 - Ported from them: the ten traffic Java classes in `extensions/waze/google-traffic/` and the map-hook call sites (the local 5.30 patch carries its own wiring; the original native generator and `libgwtraffic` delta are not included because their source is not public and the delta is locked to Waze 5.27.90.900).
 
+## promet.si
+- Road events, roadworks and camera pictures: Prometno-informacijski center za državne ceste (https://www.promet.si), for non-commercial use with that credit, which the details of every event and picture show (alerts say "promet.si").
+- Used by: **Slovenian road events (promet.si)**

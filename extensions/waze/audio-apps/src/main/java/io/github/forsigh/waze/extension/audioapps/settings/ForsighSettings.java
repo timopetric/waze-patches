@@ -83,6 +83,16 @@ public final class ForsighSettings {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    /** True when this APK carries the patch {@code id}; {@code unknown} when it cannot be told. */
+    public static boolean carries(String id, boolean unknown) {
+        try {
+            Object ids = Class.forName("com.waze.ConfigManager").getMethod("uaPresent").invoke(null);
+            return ("," + ids + ",").contains("," + id + ",");
+        } catch (Throwable ignored) {
+            return unknown;
+        }
+    }
+
     public static boolean isEnabled(Context context, String key, boolean fallback) {
         return prefs(context).getBoolean(key, fallback);
     }

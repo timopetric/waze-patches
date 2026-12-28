@@ -19,6 +19,8 @@ import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleEventObserver;
 import androidx.lifecycle.LifecycleOwner;
 
+import io.github.forsigh.waze.extension.audioapps.settings.ForsighSettings;
+
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -103,11 +105,14 @@ public final class CarCard {
                     }
                 }
             });
-            // the car context is not attached yet while the session is being created
-            Radars.startForCar(Contexts.app());
+            // the car context is not attached yet while the session is being created. The road events
+            // patch shares this hook, so a build may carry it without the cameras.
+            boolean cameras = ForsighSettings.carries("radars", true);
+            if (cameras) Radars.startForCar(Contexts.app());
             try {
                 io.github.forsigh.waze.extension.audioapps.drive.CarNotice.attach(s);
-                io.github.forsigh.waze.extension.audioapps.drive.Drive.carStarted();
+                if (cameras) io.github.forsigh.waze.extension.audioapps.drive.Drive.carStarted();
+                io.github.forsigh.waze.extension.audioapps.drive.Promet.carStarted();
             } catch (Throwable t) {
                 Log.w(TAG, "driving assistant: no car session", t);
             }
