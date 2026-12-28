@@ -1,18 +1,35 @@
-# 🧩 Forsigh Waze Patches
+# Waze Patches SI
 
-Patches for Waze 5.30.0.0 (`com.waze`), built for Morphe Manager. You get a settings panel inside Waze, map themes, speed cameras, the Driving assistant, Android Auto changes and a bunch of smaller fixes.
+A fork of [Forsigh/waze-patches](https://github.com/Forsigh/waze-patches) for driving in Slovenia. It has all of Forsigh's patches for Waze 5.30.0.0 (`com.waze`), plus the ones below. For use with Morphe Manager.
 
-## ➕ Add to Morphe
+## What this fork adds
 
-If you're reading this on the phone that has Morphe Manager, tap [Add to Morphe](https://morphe.software/add-source?github=Forsigh/waze-patches) and it will add the source.
+| Added | What you get | Where to turn it on |
+|---|---|---|
+| **Google Maps themes** | Google Maps colours for the map, by day and by night | **Theme** patch, or Forsigh Patches in Waze's settings |
+| **Slovenian road events (promet.si)** | Closures, accidents, jams and roadworks from the national traffic centre, on the map and ahead on your route | Its own patch, off by default |
+| **Road cameras (promet.si)** | The cameras on your route before you set off, and a picture of the jam ahead | Its own switch, off by default |
+| **Slovenian fuel prices (goriva.si)** | Current prices, diesel included, in the fuel planner | **Driving assistant** patch |
 
-Or add it by hand: open Morphe Manager, go to patch sources, tap **+**, pick **Remote** and paste:
+Each addition lives on its own branch, so it can be offered to Forsigh separately.
 
-`https://github.com/Forsigh/waze-patches`
+## Add to Morphe
 
-You need Morphe Manager 2.11.0 or newer. The bundle is built with Morphe patcher 2.9.0.
+On the phone with Morphe Manager, tap [Add to Morphe](https://morphe.software/add-source?github=timopetric/waze-patches).
 
-## 🩹 Patches
+Or by hand: open Morphe Manager, go to patch sources, tap **+**, pick **Remote** and paste:
+
+`https://github.com/timopetric/waze-patches`
+
+You need Morphe Manager 2.11.0 or newer.
+
+**Already using Forsigh's patches?**
+
+1. Add this source, then turn Forsigh's source off. This one contains the same patches, and Morphe warns against mixing sources.
+2. When you choose patches for Waze, use Morphe's copy option to bring over your choices from Forsigh's source. Then turn on the new ones.
+3. Patch the original Waze 5.30.0.0 and install it over your current one. If the same Morphe Manager made both, Waze keeps your account and settings.
+
+## Patches
 
 <!-- PATCHES_START EXPANDED -->
 > **[v0.30.82](https://github.com/Forsigh/waze-patches/releases/tag/v0.30.82)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;48 patches total
@@ -80,29 +97,39 @@ You need Morphe Manager 2.11.0 or newer. The bundle is built with Morphe patcher
 
 <!-- PATCHES_END -->
 
-## 🛠️ Building locally
+## Data and privacy
 
-Run `./gradlew buildAndroid` and the bundle lands in `patches/build/libs/patches-*.mpp`. Patch it with [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop) like any other bundle. You'll need JDK 21.
+- **promet.si:** data from the Prometno-informacijski center za državne ceste, for non-commercial use. The app downloads the list for the whole country and never sends your position.
+- **goriva.si:** the app asks for stations around a rounded position, not your exact one.
+- Neither service is asked for anything while its switch is off.
 
-## 📜 License
+This project isn't affiliated with Waze, Google, Morphe, promet.si or goriva.si.
 
-[GNU General Public License v3.0](LICENSE).
+## Problems
 
-## 🙏 Credits
+Report problems with this fork [here](https://github.com/timopetric/waze-patches/issues), not to Forsigh. If the same thing happens with Forsigh's own build, report it [there](https://github.com/Forsigh/waze-patches/issues).
 
-Most of these patches started from someone else's work:
+## Building locally
 
-- The **YouTube Music audio partner** patch comes from [Loupric/morphe-waze-music-patch](https://github.com/Loupric/morphe-waze-music-patch) (GPLv3). I extended it so it forces Waze's audio-extension switches rather than waiting on Waze's server flags.
+Run `./gradlew buildAndroid` and the bundle lands in `patches/build/libs/patches-*.mpp`. You'll need JDK 21. `tools/release-fork.sh` makes a release of this fork.
+
+## License
+
+[GNU General Public License v3.0](LICENSE), like the original. Changed from Forsigh's version since 28 December 2026; the commits show what and when.
+
+## Credits
+
+**[Forsigh](https://github.com/Forsigh)** made and maintains the patches this fork is built on. If they're useful to you, [buy Forsigh a coffee](https://buymeacoffee.com/forsigh).
+
+The Google Maps colours come from [aaayd/waze-patches](https://github.com/aaayd/waze-patches) (GPLv3).
+
+From Forsigh's README: most of these patches started from someone else's work:
+
+- The **YouTube Music audio partner** patch comes from [Loupric/morphe-waze-music-patch](https://github.com/Loupric/morphe-waze-music-patch) (GPLv3). Forsigh extended it so it forces Waze's audio-extension switches rather than waiting on Waze's server flags.
 - **Unlock driver moods** and the resource refresh come from [aaayd/waze-custom-patches](https://github.com/aaayd/waze-custom-patches) (GPLv3).
 - **Disable Play Store updates** was adapted from [MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches) (GPLv3).
-- The in-app settings panel, audio apps, alert distances, speed cameras, map camera icons, Driving assistant, readably sized Picture-in-picture, road-feedback radar alerts, police controls and streamed stop-sign fetch come from pull requests by [@Raitofod](https://github.com/Raitofod) ([#30](https://github.com/Forsigh/waze-patches/pull/30), [#38](https://github.com/Forsigh/waze-patches/pull/38), [#39](https://github.com/Forsigh/waze-patches/pull/39), [#41](https://github.com/Forsigh/waze-patches/pull/41), [#50](https://github.com/Forsigh/waze-patches/pull/50), [#60](https://github.com/Forsigh/waze-patches/pull/60), [#65](https://github.com/Forsigh/waze-patches/pull/65), [#67](https://github.com/Forsigh/waze-patches/pull/67)). I moved them onto the in-app panel instead of their separate Mod settings page.
-- The speed-limit sign style, report speed limit, phone side of Keep Waze alive, and extra keys in Remove ads, police alerts and Alert distances come from [bearinmindcat/morphe-patches](https://github.com/bearinmindcat/morphe-patches) (GPLv3). The hook ideas, key names and AA pill seam behind **No Google Assistant**, **No AI reporting**, **Average speed zone bar** and **Speed cameras everywhere** were also cross-checked against their v2.10.6 (GPLv3); those four rows are our own code, switches and layout, and all four appear in **Forsigh Patches**.
+- The in-app settings panel, audio apps, alert distances, speed cameras, map camera icons, Driving assistant, readably sized Picture-in-picture, road-feedback radar alerts, police controls and streamed stop-sign fetch come from pull requests by [@Raitofod](https://github.com/Raitofod) ([#30](https://github.com/Forsigh/waze-patches/pull/30), [#38](https://github.com/Forsigh/waze-patches/pull/38), [#39](https://github.com/Forsigh/waze-patches/pull/39), [#41](https://github.com/Forsigh/waze-patches/pull/41), [#50](https://github.com/Forsigh/waze-patches/pull/50), [#60](https://github.com/Forsigh/waze-patches/pull/60), [#65](https://github.com/Forsigh/waze-patches/pull/65), [#67](https://github.com/Forsigh/waze-patches/pull/67)). Forsigh moved them onto the in-app panel instead of their separate Mod settings page.
+- The speed-limit sign style, report speed limit, phone side of Keep Waze alive, and extra keys in Remove ads, police alerts and Alert distances come from [bearinmindcat/morphe-patches](https://github.com/bearinmindcat/morphe-patches) (GPLv3). The hook ideas, key names and AA pill seam behind **No Google Assistant**, **No AI reporting**, **Average speed zone bar** and **Speed cameras everywhere** were also cross-checked against their v2.10.6 (GPLv3); those four rows are Forsigh's own code, switches and layout, and all four appear in **Forsigh Patches**.
 - The Google Maps traffic overlay comes from [ShindouAris/morphe-patches](https://github.com/ShindouAris/morphe-patches) (GPLv3).
 
 More detail in [CREDITS.md](CREDITS.md).
-
-## Support
-
-Like my work?
-
-<a href="https://buymeacoffee.com/forsigh"><img src="store/buy-me-a-coffee.png" alt="Buy me a coffee" width="200"></a>

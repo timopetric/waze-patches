@@ -2,10 +2,10 @@ group = "io.github.forsigh.waze"
 
 patches {
     about {
-        name = "Forsigh Waze Patches"
-        description = "Morphe patches for Waze."
-        source = "https://github.com/Forsigh/waze-patches.git"
-        author = "Forsigh"
+        name = "Waze Patches SI"
+        description = "Forsigh's Waze patches with Google Maps themes and Slovenian road events, cameras and fuel prices."
+        source = "https://github.com/timopetric/waze-patches.git"
+        author = "Forsigh, timopetric"
         contact = "na"
         website = "na"
         license = "GPLv3"

@@ -35,7 +35,7 @@ import android.widget.TextView;
  */
 public final class ForsighSettingsActivity extends Activity {
 
-    private static final String ISSUES = "https://github.com/Forsigh/waze-patches/issues";
+    private static final String ISSUES = "https://github.com/timopetric/waze-patches/issues";
     private static final String SUPPORT = "https://buymeacoffee.com/forsigh";
 
     private Brand.Palette palette;
