@@ -1,3 +1,12 @@
+## [0.30.82.5](https://github.com/timopetric/waze-patches/releases/tag/v0.30.82.5) (2026-12-29)
+
+- **Waze: road camera pictures along your route.** Forsigh Patches > Alerts > Road cameras (promet.si) now has three choices. "At jams and closures ahead" shows the picture for ten seconds when a camera is close to a jam, accident or closure on your route, and offers a list of the route's cameras before you set off. "Next camera on my route" also keeps the next camera's picture in a small card on the phone's map. One tap closes a picture, and the list closes when you drive off. Needs "Slovenian road events (promet.si)" on.
+- **Waze: check this if you had camera marks on.** They become "At jams and closures ahead", so pictures now also appear by themselves while driving. Choose "Off" if you don't want that.
+- **Waze: camera pictures on Android Auto (experimental, off by default).** An alert offers the picture, and it shows on the turn card for a few seconds after you tap.
+- **Waze: what is sent.** Your position is not sent, but the pictures are loaded from kamere.dars.si as you drive, so that server can tell roughly where you are heading.
+- **Waze: not tested yet.** The phone screens were tested on an emulator with a simulated drive and made-up jams, not while navigating with a real route. Android Auto pictures have not been tested on a car screen at all.
+- There is no public 0.30.82.4.
+
 ## [0.30.82.3](https://github.com/timopetric/waze-patches/releases/tag/v0.30.82.3) (2026-12-28)
 
 - **Waze: Slovenian road events from promet.si.** Closures, accidents, jams, breakdowns and roadworks on the map, and a notice for those ahead on your route. Road cameras get a mark too: tap one while stopped to see its picture. The patch is new, so tick "Slovenian road events (promet.si)" in Morphe, then turn it on in Forsigh Patches > Alerts. Your position is not sent.
