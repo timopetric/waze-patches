@@ -231,6 +231,11 @@ public final class Drive {
         return resumed;
     }
 
+    /** True once the hub watches Waze's screens (the driving assistant is in this build). */
+    static boolean running() {
+        return started;
+    }
+
     static boolean carUp() {
         return carUp;
     }
@@ -464,6 +469,7 @@ public final class Drive {
         MAIN.post(new Runnable() {
             @Override
             public void run() {
+                if (!started) return; // the route hook is also in builds without the driving assistant
                 route = r;
                 offRouteFixes = 0;
                 guard("route-weather", new Runnable() {

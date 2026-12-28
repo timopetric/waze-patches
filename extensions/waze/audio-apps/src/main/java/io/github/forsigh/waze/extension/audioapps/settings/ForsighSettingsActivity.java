@@ -235,6 +235,18 @@ public final class ForsighSettingsActivity extends Activity {
                         }
                     }));
         }
+        if (presentIds().contains("promet-si")) {
+            addRow("alerts", switchRow(Tr.t("Slovenian road events (promet.si)"),
+                    Tr.t("Closures, accidents and jams from promet.si on the map and ahead on your route. Your position is not sent."),
+                    io.github.forsigh.waze.extension.audioapps.drive.Promet.KEY_ON, true, false));
+            addRow("alerts", switchRow(Tr.t("Roadworks (promet.si)"),
+                    Tr.t("About a hundred more marks on the map, also announced on your route. Only with the road events on."),
+                    io.github.forsigh.waze.extension.audioapps.drive.Promet.KEY_ROADWORKS, false, false));
+            addRow("alerts", switchRow(Tr.t("Road cameras (promet.si)"),
+                    Tr.t("Camera marks on the map. Tap one while stopped to see its picture. Only with the road events on."),
+                    io.github.forsigh.waze.extension.audioapps.drive.Promet.KEY_CAMERAS, false, false));
+        }
+
         if (hasCarAlertCard) {
             addRow("alerts", switchRow(Tr.t("No duplicate car alerts"),
                     Tr.t("Stops the second, car-side alert card. The map alert stays."),

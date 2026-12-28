@@ -85,6 +85,8 @@ public final class MapIcons {
     private static final double MAX_STOP_DIAG_M = 15_000;
     /** Room kept for stop signs even when camera icons fill the icon cap. */
     private static final int STOP_CAP = 60;
+    /** promet.si's road cameras show on a map zoomed in to a town and its surroundings. */
+    private static final double MAX_ROAD_CAM_DIAG_M = 40_000;
 
     private static final Object LOCK = new Object();
     private static volatile Handler mainHandler;
@@ -286,12 +288,14 @@ public final class MapIcons {
         if (hidden || wasHidden) {
             if (!(hidden && wasHidden)) return false;
             if (!extrasPresent) return true;
-            return a[0] >= b[0] && a[1] >= b[1] && a[2] <= b[2] && a[3] <= b[3];
+            return a[0] >= b[0] && a[1] >= b[1] && a[2] <= b[2] && a[3] <= b[3]
+                    && diag > b[4] / ZOOM_STEP && diag < b[4] * ZOOM_STEP; // promet.si's marks are spaced by zoom
         }
         return a[0] >= b[0] && a[1] >= b[1] && a[2] <= b[2] && a[3] <= b[3]
                 && diag > b[4] / ZOOM_STEP && diag < b[4] * ZOOM_STEP
                 // stop signs come and go at their own zoom, so crossing it always refreshes
-                && (diag > MAX_STOP_DIAG_M) == (b[4] > MAX_STOP_DIAG_M);
+                && (diag > MAX_STOP_DIAG_M) == (b[4] > MAX_STOP_DIAG_M)
+                && (!extrasPresent || (diag > MAX_ROAD_CAM_DIAG_M) == (b[4] > MAX_ROAD_CAM_DIAG_M));
     }
 
     private static double diagM(double[] a) {
@@ -694,6 +698,12 @@ public final class MapIcons {
                 out.add(stopMarker(sign, STOP_PREFIX + sign[0] + "," + sign[1]));
             }
         }
+        // promet.si's marks have their own room, after ours above: a hundred roadworks never crowd those out.
+        // Its events are spaced on a wide view only: nearer, one must not hide the next on the same road.
+        double cell = box[4] / SPACING_DIV;
+        boolean town = box[4] <= MAX_ROAD_CAM_DIAG_M;
+        addGroup(out, box, "promet", 40, town ? 0 : cell);
+        if (town) addGroup(out, box, "promet-cameras", 20, cell);
         if (Log.isLoggable(TAG, Log.VERBOSE)) {
             Log.v(TAG, String.format(java.util.Locale.ROOT, "map icons: area %.4f,%.4f .. %.4f,%.4f diag=%.0fm -> %d",
                     area[0], area[1], area[2], area[3], box[4], out.size()));
@@ -718,6 +728,7 @@ public final class MapIcons {
         if (fix == null) {
             List<Object> out = new ArrayList<>();
             addExtras(out, null);
+            addGroup(out, null, "promet", 40, 0);
             return out;
         }
         double dLat = RADIUS_M / 111_000.0;
@@ -897,10 +908,12 @@ public final class MapIcons {
         void onTap(String key);
     }
 
-    private static volatile LabelTap labelTap;
+    /** Every listener hears every tap and picks its own keys by their start. */
+    private static final List<LabelTap> labelTaps = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     static void setLabelTap(LabelTap listener) {
-        labelTap = listener;
+        if (listener == null) labelTaps.clear();
+        else labelTaps.add(listener);
     }
 
     /** Moves and zooms the phone map to frame {@code points} ({lat, lon} pairs). */
@@ -1052,14 +1065,42 @@ public final class MapIcons {
             List<Object[]> stops = EXTRAS.get("stops");
             if (stops != null) all.addAll(stops);
             for (java.util.Map.Entry<String, List<Object[]>> e : EXTRAS.entrySet()) {
-                if (!"stops".equals(e.getKey())) all.addAll(e.getValue());
+                if (!"stops".equals(e.getKey()) && !e.getKey().startsWith("promet")) all.addAll(e.getValue());
             }
         }
+        addLabels(out, box, all, 60);
+    }
+
+    /**
+     * One group's labels in the box, of those in one cell of {@code cellM} metres the first given. At most
+     * {@code cap}, nearest to the middle first.
+     */
+    private static void addGroup(List<Object> out, double[] box, String group, int cap, double cellM) throws Exception {
+        List<Object[]> labels;
+        synchronized (EXTRAS) {
+            labels = EXTRAS.get(group);
+        }
+        if (labels == null) return;
+        if (box != null) {
+            java.util.TreeMap<Double, Object[]> near = new java.util.TreeMap<>();
+            java.util.HashSet<Long> taken = new java.util.HashSet<>();
+            for (Object[] label : labels) {
+                double la = (Integer) label[0] / 1e6, lo = (Integer) label[1] / 1e6;
+                if (la < box[0] || la > box[2] || lo < box[1] || lo > box[3]) continue;
+                if (!taken.add(spotOf(la, lo, cellM))) continue;
+                near.put(movedM((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, la, lo), label);
+            }
+            labels = new ArrayList<>(near.values());
+        }
+        addLabels(out, box, labels, cap);
+    }
+
+    private static void addLabels(List<Object> out, double[] box, List<Object[]> all, int cap) throws Exception {
         int n = 0;
         for (Object[] label : all) {
             int la = (Integer) label[0], lo = (Integer) label[1];
             if (box != null && (la / 1e6 < box[0] || la / 1e6 > box[2] || lo / 1e6 < box[1] || lo / 1e6 > box[3])) continue;
-            if (++n > 60) break;
+            if (++n > cap) break;
             Object position = kHb.newInstance(la, lo);
             Object image = kAm.newInstance(pill((String) label[3], (Integer) label[2]));
             Object spec = kAs.newInstance(position, image, afValues[4], akValues[0], kEn.newInstance(0f, 1f), 1.0f,
@@ -1234,8 +1275,7 @@ public final class MapIcons {
             if (tag.startsWith(STOP_PREFIX)) return; // stop signs are map labels, not cameras
             // the tag holds the camera's position: find it there (the icons may have been rebuilt since)
             if (tag.startsWith(PREFIX + "t|")) {
-                LabelTap l = labelTap;
-                if (l != null) l.onTap(tag.substring((PREFIX + "t|").length()));
+                for (LabelTap l : labelTaps) l.onTap(tag.substring((PREFIX + "t|").length()));
                 return;
             }
             if (tag.startsWith(PREFIX + "x")) return; // a label of the driving assistant: nothing to open

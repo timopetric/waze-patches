@@ -196,6 +196,7 @@ public final class Tr {
         part10();
         part11();
         part12();
+        promet();
         put("Language",
                 "fr", "Langue",
                 "de", "Sprache",
@@ -6185,6 +6186,64 @@ public final class Tr {
                 "vi", "Android Auto",
                 "zh", "Android Auto",
                 "zh_TW", "Android Auto");
+    }
+
+    /** Slovenian road events: the source is Slovenian, so that language; the others read English. */
+    private static void promet() {
+        put("Slovenian road events (promet.si)",
+                "sl", "Dogodki na slovenskih cestah (promet.si)");
+        put("Closures, accidents and jams from promet.si on the map and ahead on your route. Your position is not sent.",
+                "sl", "Zapore, nesreče in zastoji s promet.si na zemljevidu in pred tabo na poti. Tvojega položaja ne pošiljamo.");
+        put("Roadworks (promet.si)",
+                "sl", "Dela na cesti (promet.si)");
+        put("About a hundred more marks on the map, also announced on your route. Only with the road events on.",
+                "sl", "Približno sto dodatnih oznak na zemljevidu, z opozorili tudi na tvoji poti. Le ob vklopljenih dogodkih.");
+        put("Road cameras (promet.si)",
+                "sl", "Cestne kamere (promet.si)");
+        put("Camera marks on the map. Tap one while stopped to see its picture. Only with the road events on.",
+                "sl", "Kamere na zemljevidu. Ko stojiš, se s pritiskom na oznako odpre slika. Le ob vklopljenih dogodkih.");
+        put("Closed",
+                "sl", "Zapora");
+        put("Accident",
+                "sl", "Nesreča");
+        put("Jam",
+                "sl", "Zastoj");
+        put("Breakdown",
+                "sl", "Okvara");
+        put("Roadworks",
+                "sl", "Dela");
+        put("Camera",
+                "sl", "Kamera");
+        put("Obstacle",
+                "sl", "Ovira");
+        put("Road closed in %1$s",
+                "sl", "Čez %1$s zapora ceste");
+        put("Accident in %1$s",
+                "sl", "Čez %1$s nesreča");
+        put("Jam in %1$s, +%2$d min",
+                "sl", "Čez %1$s zastoj, +%2$d min");
+        put("Jam in %1$s",
+                "sl", "Čez %1$s zastoj");
+        put("Broken-down vehicle in %1$s",
+                "sl", "Čez %1$s okvarjeno vozilo");
+        put("Roadworks in %1$s",
+                "sl", "Čez %1$s dela na cesti");
+        put("Obstacle in %1$s",
+                "sl", "Čez %1$s ovira");
+        put("Since %1$s",
+                "sl", "Od %1$s");
+        put("Expected end: %1$s",
+                "sl", "Predviden konec: %1$s");
+        put("Data is %1$d min old",
+                "sl", "Podatki so stari %1$d min");
+        put("Next camera",
+                "sl", "Naslednja kamera");
+        put("Loading picture…",
+                "sl", "Nalagam sliko …");
+        put("Picture not available.",
+                "sl", "Slika ni na voljo.");
+        put("The picture opens only when you are stopped.",
+                "sl", "Slika se odpre le, ko stojiš.");
     }
 
     private static void part12() {
