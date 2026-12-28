@@ -192,6 +192,8 @@ public final class MapThemeHook {
         {"Streets", "0", "6,16, 20,7, 40,3.5, 60,2.2, 80,1.2"},
         {"Private,Parking,Alleys", "0", "6,9, 20,3.5, 55,1.2"},
         {"Navigation,Route Detour,Route Snail,Via Snail,Stop Point", "1.5", "6,16, 20,11.5, 100,8.5, 9000,6.5"},
+        // The white turn arrow on the route: as wide as the route, so its dark edge covers the route's.
+        {"Navigation Arrow", "5", "6,16, 20,11.5, 120,8.5"},
         {"Route Preview Selected", "1.5", "6,9, 9000,7"},
         {"Route Preview Unselected", "1.5", "6,7, 9000,5.5"},
         {"Alt Green Selected", "1", "6,6.5, 9000,5.5"},
@@ -217,6 +219,12 @@ public final class MapThemeHook {
             + "    end\n"
             + "  end\n"
             + "end\n";
+
+    /** The turn arrow's edge, in the colour painted into its head (nav_arrow_head.png). */
+    private static final String ARROW_EDGE =
+            "  for _, z in pairs(_categories['Navigation Arrow'] or {}) do\n"
+            + "    if type(z) == 'table' and z.border_color then z.border_color = rgb(0x202124) end\n"
+            + "  end\n";
 
     /** Appended to the structure file, which loads after the skin that defines the function. */
     private static final String STRUCTURE_LINE = "\nif forsighWidths then pcall(forsighWidths) forsighWidths = nil end\n";
@@ -424,7 +432,7 @@ public final class MapThemeHook {
         for (String[] row : GOOGLE_WIDTHS) {
             out.append("  width('").append(row[0]).append("', ").append(row[1]).append(", {").append(row[2]).append("})\n");
         }
-        return out.append("  _general.label_shields_max_count = 12\nend\n").toString();
+        return out.append("  _general.label_shields_max_count = 12\n").append(ARROW_EDGE).append("end\n").toString();
     }
 
     private static void rewrite(Context context, File skins, String name, String theme, boolean night) {
