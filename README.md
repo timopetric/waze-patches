@@ -34,7 +34,7 @@ You need Morphe Manager 2.11.0 or newer.
 ## Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v0.30.82.3](https://github.com/timopetric/waze-patches/releases/tag/v0.30.82.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;49 patches total
+> **[v0.30.82.5](https://github.com/timopetric/waze-patches/releases/tag/v0.30.82.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;49 patches total
 <details open>
 <summary>📦 Waze&nbsp;&nbsp;•&nbsp;&nbsp;49 patches</summary>
 <br>
